@@ -2653,6 +2653,7 @@ function updatePractice(dt){
 }
 
 function unlockedWeaponFinish(weapon){
+ if(gameMode!=='story')return;
  return secretRooms.find(room=>room.weapon===weapon&&weaponFinishes[weapon]===room.finish);
 }
 function weaponFinishMultiplier(weapon){
