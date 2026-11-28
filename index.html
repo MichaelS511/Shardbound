@@ -55,6 +55,10 @@
   .story-action{position:absolute;z-index:11;left:50%;top:110px;transform:translateX(-50%);max-width:90%;white-space:nowrap;touch-action:manipulation}
   .story-action:hover,.story-action:active{transform:translateX(-50%)}
   #campaignTrialStart{cursor:pointer}
+  .rod-button{position:absolute;z-index:12;right:12px;top:130px;padding:8px 12px;border:1px solid #c79b65;background:#242a39;color:#ffe3ad;border-radius:2px;touch-action:manipulation}
+  .rod-button[aria-pressed="true"]{background:#5b483a}
+  .game:not([data-view="playing"]) .rod-button{display:none}
+  .story-scene[data-view="travel"] [id="travelOptions"] button small{overflow-wrap:anywhere}
   .fox-command{position:absolute;z-index:12;left:20px;top:110px;padding:7px 11px;border:1px solid #d6a66b;border-radius:2px;background:#261f2a;color:#ffe3ad;font:700 12px system-ui;cursor:pointer}
   .fox-command:disabled{opacity:.62;cursor:default}
   .game[data-device="mobile"] .fox-command{top:144px;left:12px}
@@ -826,7 +830,7 @@ function openStorySaveMenu(checkpoint){
   close();
   chooseStoryCheckpoint(checkpoint);
  });
- addTravelOption('New story','Your old checkpoint is replaced when you complete an objective in the new story.',true,()=>{
+ addTravelOption('New story','Your old checkpoint is replaced when you save new Story progress.',true,()=>{
   close();
   chooseStoryCheckpoint(null);
  });
@@ -844,6 +848,188 @@ storyQuit.addEventListener('click',()=>{
 });
 function inStoryHub(){return stage==='town'||stage==='storyCamp'}
 
+const townPier=1155,townFishMarket=1610;
+const fishSpecies=[
+ {name:'Beacon Minnow',value:4,color:'#c8e7c9'},
+ {name:'Copper Perch',value:7,color:'#efa66f'},
+ {name:'Glass Trout',value:11,color:'#9fdaf4'},
+ {name:'Moon Carp',value:17,color:'#ceb1fa'},
+ {name:'Crown Koi',value:26,color:'#f7d580'}
+];
+const fishingShop=[
+ {id:'rod',names:['Willow Rod','River Rod','Glasswater Rod','Beacon Rod'],prices:[12,28,56,98],detail:n=>`Bites arrive ${n*15}% sooner`},
+ {id:'reel',names:['Copper Reel','Silver Reel','Storm Reel','Clockwork Reel'],prices:[10,24,48,84],detail:n=>`Adds ${(n*.25).toFixed(2)} seconds to reel in`},
+ {id:'lure',names:['Copper Spinner','Glowfly Lure','Moonstone Lure','Gilded Fly'],prices:[16,36,66,112],detail:n=>`Improves rare catch odds · tier ${n}`},
+ {id:'basket',names:['Reed Creel','Waxed Creel','Iven’s Fish Crate','Guild Icebox'],prices:[9,21,43,76],detail:n=>`Holds ${8+n*4} fish before you need to sell`},
+ {id:'camo',names:['Lizard','Moss Cloak','Reed Mantle','Marshwalker Kit'],prices:[18,38,68,110],detail:n=>`${n*10}% less enemy detection range in the field`}
+];
+let townFishing=null,fishNotice='';
+const rodButton=document.createElement('button');
+rodButton.type='button';
+rodButton.className='rod-button hidden';
+rodButton.textContent='5 · Rod';
+rodButton.setAttribute('aria-label','Equip or put away fishing rod');
+document.querySelector('.game').append(rodButton);
+rodButton.addEventListener('click',()=>{
+ toggleTownRod();
+ canvas.focus({preventScroll:true});
+});
+
+function readFishingSave(value){
+ const integer=(n,max)=>Number.isSafeInteger(n)?Math.max(0,Math.min(max,n)):0;
+ return {coins:integer(value?.coins,1000000),
+  fish:fishSpecies.map((_,i)=>integer(value?.fish?.[i],24)),
+  gear:Object.fromEntries(fishingShop.map(group=>[group.id,integer(value?.gear?.[group.id],4)]))};
+}
+function fishingData(){return storyProgress.fishing||(storyProgress.fishing=readFishingSave())}
+function storyCamoScale(){return gameMode==='story'?1-(storyProgress?.fishing?.gear.camo||0)*.1:1}
+function canFishInTown(){return gameMode==='story'&&stage==='town'&&!!storyProgress&&!player.creatorMode}
+function nearTownPier(){return Math.abs(player.x+player.w/2-townPier)<57&&player.onGround}
+function setFishNotice(message){
+ fishNotice=message;
+ updateHud();
+}
+function toggleTownRod(){
+ if(gameState!=='playing'||!canFishInTown())return;
+ townFishing=townFishing?null:{phase:'ready',time:0};
+ setFishNotice(townFishing?'Rod equipped · Head to the fishing pier':'Rod put away');
+}
+function fishAtPier(){
+ if(!canFishInTown()||gameState!=='playing')return;
+ if(!nearTownPier()){setFishNotice('Stand by the Fishing Pier to cast');return}
+ if(!townFishing)townFishing={phase:'ready',time:0};
+ const cast=townFishing,data=fishingData();
+ if(cast.phase==='waiting'){setFishNotice('Wait for the float to flash, then reel in');return}
+ if(cast.phase==='bite'){
+  const roll=Math.random()+data.gear.lure*.075;
+  const index=roll>.98?4:roll>.89?3:roll>.72?2:roll>.42?1:0;
+  data.fish[index]++;
+  cast.phase='ready';
+  saveStoryCheckpoint();
+  setFishNotice(`Caught ${fishSpecies[index].name} · Worth ${fishSpecies[index].value} coins`);
+  return;
+ }
+ const count=data.fish.reduce((sum,n)=>sum+n,0),capacity=8+data.gear.basket*4;
+ if(count>=capacity){setFishNotice('Creel full · Sell your fish at the market');return}
+ cast.phase='waiting';
+ cast.time=(1.25+Math.random()*2.15)*(1-data.gear.rod*.15);
+ setFishNotice('Line in the water · Watch the float');
+}
+function updateTownFishing(dt){
+ const active=canFishInTown();
+ rodButton.classList.toggle('hidden',!active||selectedDevice!=='mobile');
+ if(active)rodButton.setAttribute('aria-pressed',String(!!townFishing));
+ if(!active){townFishing=null;fishNotice='';return}
+ const cast=townFishing;
+ if(!cast||cast.phase==='ready')return;
+ if(!nearTownPier()){
+  cast.phase='ready';
+  setFishNotice('Line reeled in · Return to the pier to cast');
+  return;
+ }
+ cast.time-=dt;
+ if(cast.time>0)return;
+ if(cast.phase==='waiting'){
+  cast.phase='bite';
+  cast.time=1.3+fishingData().gear.reel*.25;
+  setFishNotice(selectedDevice==='mobile'?'BITE! Tap Reel in now':'BITE! Press F or click to reel in');
+ }else{
+  cast.phase='ready';
+  setFishNotice('The fish slipped away · Cast again');
+ }
+}
+function openFishMarket(message=''){
+ if(!canFishInTown())return;
+ townFishing=null;
+ fishNotice='';
+ const data=fishingData();
+ const count=data.fish.reduce((sum,n)=>sum+n,0);
+ const payout=data.fish.reduce((sum,n,i)=>sum+n*fishSpecies[i].value,0);
+ gameState='story';
+ keys={};
+ syncCursor();
+ storyScene.dataset.view='travel';
+ storyChapter.textContent='Beacon Town';
+ storyTitle.textContent='Fish Market';
+ travelNote.textContent=`${data.coins} coins · ${count}/${8+data.gear.basket*4} fish${message?' · '+message:''}`;
+ travelOptions.replaceChildren();
+ travelTown.classList.add('hidden');
+ storySaveMenuBack=()=>{storySaveMenuBack=null;updateHud();resumeStoryPlay()};
+ const sell=addTravelOption(`Sell fish · +${payout} coins`,
+  data.fish.map((n,i)=>n?`${n} ${fishSpecies[i].name}`:'').filter(Boolean).join(' · ')||'Catch fish at the pier',count>0,()=>{
+   data.coins+=payout;
+   data.fish.fill(0);
+   saveStoryCheckpoint();
+   openFishMarket(`Sold ${count} fish for ${payout} coins`);
+  });
+ for(const group of fishingShop)for(const [i,name] of group.names.entries()){
+  const tier=i+1,owned=data.gear[group.id]>=tier,price=group.prices[i];
+  const next=data.gear[group.id]===i,available=next&&data.coins>=price;
+  const status=owned?'Owned':next?`${price} coins`:`${price} coins · Requires ${group.names[i-1]}`;
+  addTravelOption(name,`${status} · ${group.detail(tier)}`,available,()=>{
+   if(data.gear[group.id]!==i||data.coins<price)return;
+   data.coins-=price;
+   data.gear[group.id]=tier;
+   saveStoryCheckpoint();
+   openFishMarket(name==='Lizard'?'You bought a lizard! · 10% camo':`Bought ${name}`);
+  });
+ }
+ storyScene.classList.remove('hidden');
+ (sell||travelBack).focus({preventScroll:true});
+}
+function drawTownFishingProp(x,y,market,time){
+ ctx.save();
+ ctx.translate(x,y);
+ if(market){
+  actorPlate([[-51,-2],[-50,-61],[51,-61],[51,-2],[45,-2],[45,-57],[-45,-57],[-45,-2]],'#775347','#251d2b');
+  actorPlate([[-62,-56],[-40,-84],[40,-84],[62,-56]],'#a65955','#2c2333');
+  ctx.fillStyle='#ebc388';
+  for(let i=-40;i<=32;i+=22)ctx.fillRect(i,-75,9,14);
+  actorPlate([[-47,-27],[46,-27],[43,-3],[-44,-3]],'#5e514f','#251d2b');
+  for(const [i,fish] of fishSpecies.entries()){
+   const fx=-33+i*16,fy=-24+Math.sin(i)*3;
+   actorPlate([[fx-6,fy],[fx,fy-4],[fx+5,fy-1],[fx+9,fy-4],[fx+9,fy+4],[fx+5,fy+1],[fx,fy+4]],fish.color,'#343040');
+  }
+ }else{
+  const water=ctx.createLinearGradient(0,-18,0,32);
+  water.addColorStop(0,'#447b83');water.addColorStop(1,'#152d46');
+  ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(0,6,94,20,0,0,Math.PI*2);ctx.fill();
+  ctx.lineWidth=1.4;ctx.strokeStyle='#aad9d790';
+  for(let i=0;i<4;i++){
+   const rx=14+i*16,ry=3+i*2;
+   ctx.beginPath();ctx.ellipse(24+Math.sin(time*1.6)*5,1,rx,ry,0,.1+i*.25,2.1+i*.25);ctx.stroke();
+  }
+  actorPlate([[-86,-9],[-64,-20],[17,-20],[38,-9],[29,1],[-88,1]],'#9b7256','#2c2634');
+  ctx.strokeStyle='#483a3e';
+  for(let i=-58;i<22;i+=16){ctx.beginPath();ctx.moveTo(i,-19);ctx.lineTo(i-12,-1);ctx.stroke()}
+  for(const post of [-63,12])actorPlate([[post-3,-33],[post+4,-34],[post+5,8],[post-3,9]],'#846148','#2c2634');
+ }
+ ctx.restore();
+}
+function drawFishingGear(x,y,face,cast,time){
+ ctx.save();
+ ctx.translate(x,y);ctx.scale(face,1);
+ ctx.lineCap='round';ctx.strokeStyle='#3a2230';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(-4,6);ctx.quadraticCurveTo(17,-35,44,-34);ctx.stroke();
+ ctx.strokeStyle='#edc486';ctx.lineWidth=2;ctx.stroke();
+ spellSpark(4,0,4,'#f6d99a');
+ if(cast&&cast!=='ready'){
+  const bob=cast==='bite'?Math.sin(time*32)*4:Math.sin(time*4)*2;
+  ctx.strokeStyle='#f7eed0aa';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(44,-34);ctx.quadraticCurveTo(62,-10,78,24+bob);ctx.stroke();
+  ctx.fillStyle=cast==='bite'?'#fff6aa':'#fb9c70';ctx.beginPath();ctx.ellipse(78,24+bob,5,3,0,0,Math.PI*2);ctx.fill();
+  if(cast==='bite')spellSpark(78,17+bob,10,'#fff0a2');
+ }
+ ctx.restore();
+}
+function drawTownFishing(){
+ const time=performance.now()*.001;
+ drawTownFishingProp(townPier,groundY,false,time);
+ drawHubLabel(townPier,groundY-48,'Fishing Pier');
+ drawTownFishingProp(townFishMarket,groundY,true,time);
+ drawHubLabel(townFishMarket,groundY-93,'Fish Market');
+}
+
 function readStoryIds(ids,max){
  return new Set(Array.isArray(ids)?ids.filter(id=>Number.isInteger(id)&&id>=1&&id<=max):[]);
 }
@@ -857,8 +1043,9 @@ function loadStoryCheckpoint(){
   const savedVisitorRegion=checkpoint.visitorRegion;
   const visitorRegion=Number.isInteger(savedVisitorRegion)&&routes[savedVisitorRegion-1]?.has(2)?savedVisitorRegion:0;
   const expeditions=readStoryIds(checkpoint.expeditions,storyRegions.length);
-  if(!checkpoint.saga&&!answeredAlarm&&!restored.size&&!expeditions.size&&!routes.some(route=>route.size))return null;
-  return {restored,routes,answeredAlarm,visitorRegion,saga:loadSaga(checkpoint.saga,restored),rumors:readStoryIds(checkpoint.rumors,storyRegions.length),expeditions,visitors:visitorRegion?makeTownVisitors(visitorRegion):[]};
+  const fishing=readFishingSave(checkpoint.fishing);
+  if(!checkpoint.fishing&&!checkpoint.saga&&!answeredAlarm&&!restored.size&&!expeditions.size&&!routes.some(route=>route.size))return null;
+  return {restored,routes,answeredAlarm,visitorRegion,fishing,saga:loadSaga(checkpoint.saga,restored),rumors:readStoryIds(checkpoint.rumors,storyRegions.length),expeditions,visitors:visitorRegion?makeTownVisitors(visitorRegion):[]};
  }catch{return null}
 }
 function saveStoryCheckpoint(){
@@ -871,6 +1058,7 @@ function saveStoryCheckpoint(){
    visitorRegion:storyProgress.visitorRegion,
    ...(storyProgress.rumors?.size?{rumors:[...storyProgress.rumors]}:{}),
    ...(storyProgress.expeditions?.size?{expeditions:[...storyProgress.expeditions]}:{}),
+   ...(storyProgress.fishing?{fishing:storyProgress.fishing}:{}),
    ...encodeSaga(storyProgress.saga)
   }));
  }catch{}
@@ -909,6 +1097,8 @@ function enterStoryCamp(region){
  enterGroundedStage('storyCamp',960,400);
 }
 function enterGroundedStage(hub,width,spawnX){
+ townFishing=null;fishNotice='';
+ rodButton.classList.add('hidden');
  stage=hub;
  storyMission=null;
  worldW=width;
@@ -1205,6 +1395,13 @@ function nearbyStoryStop(){
  }
  if(stage==='storyMission')return missionStop();
  if(!inStoryHub())return null;
+ if(canFishInTown()){
+  if(Math.abs(x-townFishMarket)<57)return {label:'Fish Market',action:openFishMarket};
+  if(nearTownPier()){
+   const phase=townFishing?.phase;
+   return {label:phase==='bite'?'Reel in!':phase==='waiting'?'Watch the float':townFishing?'Cast line':'Equip fishing rod',action:townFishing?fishAtPier:toggleTownRod};
+  }
+ }
  const stops=stage==='town'?(storyProgress?.answeredAlarm?townStops:[townAlarm,...townStops]):campStops;
  let nearest=null, distance=100;
  for(const stop of stops){
@@ -2383,8 +2580,9 @@ function updateHud(){
  healthFillEl.style.width=`${Math.max(0,player.hp)/player.maxHp*100}%`;
  healthTextEl.textContent=`${player.hp} / ${player.maxHp}`;
  progressEl.textContent=stage==='town'?sagaParts[currentStoryAct()-1].title.toUpperCase():'FIELD CAMP';
- abilityEl.textContent=stage==='town'?(storyProgress?.answeredAlarm?'TOWNSPEOPLE · WAYGATE':'ALARM AT THE WATCHPOST · WAYGATE TO THE EAST'):'ROUTE BOARD';
- weaponEl.textContent='';
+ abilityEl.textContent=stage==='town'?(fishNotice||(storyProgress?.answeredAlarm?'TOWNSPEOPLE · WAYGATE':'ALARM AT THE WATCHPOST · FISHING PIER TO THE EAST')):'ROUTE BOARD';
+ const fishing=storyProgress?.fishing;
+ weaponEl.textContent=stage==='town'?(selectedDevice==='mobile'?'ROD AT THE PIER':'5 · FISHING ROD')+(fishing?` · ${fishing.coins} COINS`:''):'';
  return;
  }if(stage==='tutorial'){
  brandEl.textContent='TRAINING GROUNDS';
@@ -3367,6 +3565,7 @@ function shardBurst(){const p=player;if(gameState!=='playing'||p.ultimateCharge<
 function selectWeapon(weapon){
  if(rematch?.weapon&&weapon!==rematch.weapon)return;
  const p=player,previous=p.weapon;
+ if(canFishInTown()&&townFishing){townFishing=null;setFishNotice('Rod put away')}
  if(weapon===previous)return;
  p.weapon=weapon;
  p.downStrike=0;
@@ -3404,7 +3603,7 @@ function lungeToMarkedEnemy(p){
 function trackMouse(e){if(e.pointerType!=='mouse'&&!(e.pointerType==='touch'&&gameEl.classList.contains('mobile-mode')&&!e.target.closest('.touch')))return;const r=canvas.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;mouse.x=(e.clientX-r.left-ox)/s;mouse.y=(e.clientY-r.top-oy)/s;mouse.active=mouse.x>=0&&mouse.x<=W&&mouse.y>=0&&mouse.y<=H}
 gameEl.addEventListener('pointermove',trackMouse);
 gameEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')mouse.active=false});
-gameEl.addEventListener('pointerdown',e=>{const attackPointer=e.pointerType==='mouse'&&e.button===0||e.pointerType==='touch'&&gameEl.classList.contains('mobile-mode');if(attackPointer&&!e.target.closest('.touch')&&!e.target.closest('.overlay,.tutorial-tip,.story-scene,.story-action,.upgrade-modal,.fox-command')){e.preventDefault();trackMouse(e);attack(1)}});
+gameEl.addEventListener('pointerdown',e=>{const attackPointer=e.pointerType==='mouse'&&e.button===0||e.pointerType==='touch'&&gameEl.classList.contains('mobile-mode');if(attackPointer&&!e.target.closest('.touch')&&!e.target.closest('.overlay,.tutorial-tip,.story-scene,.story-action,.upgrade-modal,.fox-command,.rod-button')){e.preventDefault();trackMouse(e);attack(1)}});
 function startSwordSwing(p){
  const heavy=p.swordComboTimer>0&&p.swordComboStep===2;
  p.swordComboStep=heavy?0:p.swordComboTimer>0?p.swordComboStep+1:1;
@@ -3422,7 +3621,9 @@ function startSwordSwing(p){
  updateWeaponHud();
 }
 function attack(){
- if(gameState!=='playing'||inStoryHub())return;
+ if(gameState!=='playing')return;
+ if(canFishInTown()&&townFishing){fishAtPier();return}
+ if(inStoryHub())return;
  if(player.weapon==='sword'){
   if(beginDownStrike(player)||player.downStrike>0)return;
   if(player.swordCooldown<=0&&player.swing<=0&&player.dashTimer<=0)startSwordSwing(player);
@@ -3555,7 +3756,7 @@ window.addEventListener('keydown',e=>{if(storySaveMenuBack){
  return;
  }if((e.target===storyQuit||e.target===storyAction)&&(e.code==='Enter'||e.code==='Space'))return;
  if(e.code==='KeyF'&&!e.repeat&&gameState==='playing'&&(inStoryHub()||['storyMission','practice','secret'].includes(stage))){e.preventDefault();interactStoryHub();return}
- if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();keys[e.code]=true;if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice'].includes(gameMode)&&stage!=='secret')toggleCreatorMode();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
+ if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();keys[e.code]=true;if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice'].includes(gameMode)&&stage!=='secret')toggleCreatorMode();if(!e.repeat&&e.code==='Digit5')toggleTownRod();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
 window.addEventListener('keyup',e=>{
  keys[e.code]=false;
  if(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space')releaseJump();
@@ -3646,7 +3847,7 @@ function updateSwordGuard(e,p,dt){
   }
   return;
  }
- const hunting=(stage==='endless'||Math.abs(dx)<210)&&!enemyBelowPlayerPlatform(e,p);
+ const hunting=(stage==='endless'||Math.abs(dx)<210*storyCamoScale())&&!enemyBelowPlayerPlatform(e,p);
  if(hunting&&Math.abs(dx)>14)e.dir=Math.sign(dx);
  if(Math.abs(dx)<96&&Math.abs(dy)<38&&e.t<=0){
   e.dir=Math.sign(dx)||e.dir;
@@ -3683,7 +3884,7 @@ function updateRangedGuard(e,p,dt){
   e.t=stage==='castle'?3.4+Math.random()*.6:Math.max(1.95,3.15-(difficultyRank()-1)*.08)+Math.random()*.35;
   return;
  }
- if(e.t<=0&&(stage==='endless'||Math.abs(p.x-e.x)<650)){
+ if(e.t<=0&&(stage==='endless'||Math.abs(p.x-e.x)<650*storyCamoScale())){
   const decoy=decoys.filter(d=>d.life>0&&Math.abs(d.x-e.x-16)<470)
    .sort((a,b)=>Math.abs(a.x-e.x-16)-Math.abs(b.x-e.x-16))[0];
   e.aimDecoy=decoy||null;
@@ -4473,7 +4674,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
     return;
    }if(e.rooted>0){if(rect({x:e.x,y:e.y,w:32,h:42},{x:p.x,y:p.y,w:p.w,h:p.h}))damage(true,e.x+16);return}
    if(e.kind==='beast'){const dx=p.x+p.w/2-(e.x+16),distance=Math.abs(dx),underPlatform=enemyBelowPlayerPlatform(e,p);if(!underPlatform&&distance>14)e.dir=dx<0?-1:1;e.cooldown=Math.max(0,e.cooldown-dt);if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.pounce=.45;e.pounceDir=e.dir;e.vy=isScorpionSpecies(e.species)?-90:-270}}if(e.pounce>0||e.y<groundY-42){e.pounce=Math.max(0,e.pounce-dt);const nx=Math.max(e.min,Math.min(e.max,e.x+e.pounceDir*(isScorpionSpecies(e.species)?185:255)*dt));e.x=nx;e.y+=e.vy*dt;e.vy+=850*dt;if(e.y>=groundY-42){e.y=groundY-42;e.vy=0;e.pounce=0}}else{const nx=e.x+e.dir*(distance<360?72:24)*dt;if(nx>=e.min&&nx<=e.max&&enemyHasFloor(e,nx))e.x=nx;if(e.cooldown<=0&&distance<(isScorpionSpecies(e.species)?115:155)&&Math.abs(p.y-e.y)<78){e.windup=.34;e.cooldown=isScorpionSpecies(e.species)?2.6:2.1}}if(rect({x:e.x,y:e.y,w:32,h:42},{x:p.x,y:p.y,w:p.w,h:p.h})){const enemyInFront=p.face>0?e.x+16>p.x+p.w/2:e.x+16<p.x+p.w/2;if(p.block>0&&enemyInFront)burst(e.x+16,e.y+20,'#d5edf1',6);else damage(true,e.x+16)}return}
-  if(e.type==='stalker'){const dx=p.x+p.w/2-(e.x+16),distance=Math.abs(dx),behind=p.face>0?dx<0:dx>0;e.cooldown=Math.max(0,e.cooldown-dt);if(behind&&distance<260){e.dir=dx<0?-1:1;e.x=Math.max(e.min,Math.min(e.max,e.x+e.dir*(e.clone?(distance<115?330:150):(distance<115?265:92))*dt));if(distance<44&&e.cooldown<=0){damage(true,e.x+16);e.cooldown=1.7;burst(e.x+16,e.y+20,'#a78bfa',9)}}else{e.x+=e.dir*26*dt;if(e.x<e.min||e.x>e.max)e.dir*=-1}}else if(e.rival?.weapon==='chakram')updateRivalChakram(e,p,dt);
+  if(e.type==='stalker'){const dx=p.x+p.w/2-(e.x+16),distance=Math.abs(dx),behind=p.face>0?dx<0:dx>0;e.cooldown=Math.max(0,e.cooldown-dt);if(behind&&distance<260*storyCamoScale()){e.dir=dx<0?-1:1;e.x=Math.max(e.min,Math.min(e.max,e.x+e.dir*(e.clone?(distance<115?330:150):(distance<115?265:92))*dt));if(distance<44&&e.cooldown<=0){damage(true,e.x+16);e.cooldown=1.7;burst(e.x+16,e.y+20,'#a78bfa',9)}}else{e.x+=e.dir*26*dt;if(e.x<e.min||e.x>e.max)e.dir*=-1}}else if(e.rival?.weapon==='chakram')updateRivalChakram(e,p,dt);
   else if(e.type==='sword')updateSwordGuard(e,p,dt);
   else updateRangedGuard(e,p,dt);
  });
@@ -4513,6 +4714,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  if(stage==='endless')updateEndlessWave(dt);
  updateCampaignTrial(dt);
  updateCourseChallenge(dt);
+ updateTownFishing(dt);
  if(gameState!=='playing')return;
  if(stage==='causeway'&&campaignGateOpen()&&p.x>worldW-140){
   if(level===3)enterBossLevel();else nextCourse();
@@ -6034,6 +6236,7 @@ function drawWorld(){
  if(stage==='endless'){drawEndlessObjective();drawEndlessReinforcements()}
  drawCampaignTrial();
  drawCourseChallenge();
+ if(stage==='town')drawTownFishing();
  if(stage==='tutorial')drawTutorialGates();
  if(stage==='causeway'&&worldW-23>=camera&&worldW-133<=camera+W){
   const unlocked=campaignGateOpen();
@@ -7523,6 +7726,7 @@ function drawMagmaheart(){
  ctx.restore();
 }
 function drawEquippedWeapon(p,x,y,worldX,worldY){
+ if(canFishInTown()&&townFishing){drawFishingGear(x+19,y+23,1,townFishing.phase,performance.now()*.001);return}
  if(p.weapon==='chakram'&&chakramInFlight())return;
  const swingActive=p.weapon==='sword'&&p.swing>0,swing=swingActive?swordSwingOffset(p.swing,p.swingDuration):0,lunge=swingActive?swordSwingLunge(p.swing,p.swingDuration):0,equipDuration=p.weaponEquipDuration||.9,equipLeft=p.weaponDrawKind===p.weapon?Math.max(0,Math.min(equipDuration,p.weaponEquipTimer||0)):0,equipT=1-equipLeft/equipDuration,equipEase=equipT*equipT*(3-2*equipT),equipPop=Math.sin(equipT*Math.PI),equipSpin=equipLeft>0?(1-equipEase)*Math.PI*2.35:0,equipFlip=equipLeft>0?.2+.8*Math.abs(Math.cos(equipT*Math.PI*2)):1,handX=x+25+lunge*5,handY=y+25-lunge*2-(equipLeft>0?equipPop*5:0);
  const aim=mouse.active?Math.atan2(mouse.y-(worldY+23),Math.abs(mouse.x+camera-(worldX+15))):0;
