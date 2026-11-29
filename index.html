@@ -848,7 +848,7 @@ storyQuit.addEventListener('click',()=>{
 });
 function inStoryHub(){return stage==='town'||stage==='storyCamp'}
 
-const townPier=1155,townFishMarket=1610;
+const townShore=1740,townPier=1880,townDockEnd=1944,townLakeEnd=2380,townFishMarket=1645;
 const fishSpecies=[
  {name:'Beacon Minnow',value:4,color:'#c8e7c9'},
  {name:'Copper Perch',value:7,color:'#efa66f'},
@@ -892,11 +892,11 @@ function setFishNotice(message){
 function toggleTownRod(){
  if(gameState!=='playing'||!canFishInTown())return;
  townFishing=townFishing?null:{phase:'ready',time:0};
- setFishNotice(townFishing?'Rod equipped · Head to the fishing pier':'Rod put away');
+ setFishNotice(townFishing?'Rod equipped · Head east to the lake dock':'Rod put away');
 }
 function fishAtPier(){
  if(!canFishInTown()||gameState!=='playing')return;
- if(!nearTownPier()){setFishNotice('Stand by the Fishing Pier to cast');return}
+ if(!nearTownPier()){setFishNotice('Stand by the Beacon Lake dock to cast');return}
  if(!townFishing)townFishing={phase:'ready',time:0};
  const cast=townFishing,data=fishingData();
  if(cast.phase==='waiting'){setFishNotice('Wait for the float to flash, then reel in');return}
@@ -912,6 +912,7 @@ function fishAtPier(){
  const count=data.fish.reduce((sum,n)=>sum+n,0),capacity=8+data.gear.basket*4;
  if(count>=capacity){setFishNotice('Creel full · Sell your fish at the market');return}
  cast.phase='waiting';
+ player.face=1;
  cast.time=(1.25+Math.random()*2.15)*(1-data.gear.rod*.15);
  setFishNotice('Line in the water · Watch the float');
 }
@@ -927,6 +928,7 @@ function updateTownFishing(dt){
   setFishNotice('Line reeled in · Return to the pier to cast');
   return;
  }
+ player.face=1;
  cast.time-=dt;
  if(cast.time>0)return;
  if(cast.phase==='waiting'){
@@ -991,18 +993,19 @@ function drawTownFishingProp(x,y,market,time){
    actorPlate([[fx-6,fy],[fx,fy-4],[fx+5,fy-1],[fx+9,fy-4],[fx+9,fy+4],[fx+5,fy+1],[fx,fy+4]],fish.color,'#343040');
   }
  }else{
-  const water=ctx.createLinearGradient(0,-18,0,32);
-  water.addColorStop(0,'#447b83');water.addColorStop(1,'#152d46');
-  ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(0,6,94,20,0,0,Math.PI*2);ctx.fill();
-  ctx.lineWidth=1.4;ctx.strokeStyle='#aad9d790';
-  for(let i=0;i<4;i++){
-   const rx=14+i*16,ry=3+i*2;
-   ctx.beginPath();ctx.ellipse(24+Math.sin(time*1.6)*5,1,rx,ry,0,.1+i*.25,2.1+i*.25);ctx.stroke();
+  const start=townShore-townPier,end=townDockEnd-townPier;
+  const timber=ctx.createLinearGradient(0,-9,0,11);
+  timber.addColorStop(0,'#c99e72');timber.addColorStop(1,'#614850');
+  actorPlate([[start,-8],[end,-8],[end,8],[start,8]],timber,'#372936');
+  ctx.strokeStyle='#584046';
+  for(let x=start+13;x<end;x+=16){
+   ctx.beginPath();ctx.moveTo(x,-8);ctx.lineTo(x+3,7);ctx.stroke();
   }
-  actorPlate([[-86,-9],[-64,-20],[17,-20],[38,-9],[29,1],[-88,1]],'#9b7256','#2c2634');
-  ctx.strokeStyle='#483a3e';
-  for(let i=-58;i<22;i+=16){ctx.beginPath();ctx.moveTo(i,-19);ctx.lineTo(i-12,-1);ctx.stroke()}
-  for(const post of [-63,12])actorPlate([[post-3,-33],[post+4,-34],[post+5,8],[post-3,9]],'#846148','#2c2634');
+  for(const post of [start+8,-72,-6,end-7]){
+   actorPlate([[post-4,-18],[post+5,-19],[post+7,31],[post-5,31]],'#846148','#362936');
+   ctx.strokeStyle='#d1a674';
+   ctx.beginPath();ctx.moveTo(post-4,-8);ctx.lineTo(post+5,-8);ctx.stroke();
+  }
  }
  ctx.restore();
 }
@@ -1022,10 +1025,41 @@ function drawFishingGear(x,y,face,cast,time){
  }
  ctx.restore();
 }
+function drawBeaconLake(time){
+ if(camera+W<townShore-70)return;
+ const bank=townShore,waterY=groundY+12;
+ const water=ctx.createLinearGradient(0,waterY,0,H);
+ water.addColorStop(0,'#577f88');water.addColorStop(.24,'#356472');water.addColorStop(1,'#152b43');
+ ctx.fillStyle=water;
+ ctx.fillRect(bank-16,waterY,townLakeEnd-bank+16,H-waterY);
+ ctx.strokeStyle='#cadaab88';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(bank,waterY);ctx.lineTo(townLakeEnd,waterY);ctx.stroke();
+ for(let i=0;i<32;i++){
+  const x=bank+18+(i*91)%610,y=waterY+8+(i*17)%56;
+  const shift=Math.sin(time*.8+i)*9;
+  ctx.strokeStyle=i%4===0?'#ebc99a5e':'#b4e1e35b';
+  ctx.lineWidth=i%4===0?1.8:1;
+  ctx.beginPath();ctx.moveTo(x+shift,y);ctx.lineTo(x+shift+12+i%8*5,y);ctx.stroke();
+ }
+ for(let i=0;i<8;i++){
+  const x=bank-8+i*4,y=waterY+6+i%3*4;
+  ctx.strokeStyle=i%2?'#81916b':'#4a665f';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-3,y-17,x-9+i%4*5,y-26);ctx.stroke();
+ }
+}
 function drawTownFishing(){
  const time=performance.now()*.001;
  drawTownFishingProp(townPier,groundY,false,time);
- drawHubLabel(townPier,groundY-48,'Fishing Pier');
+ drawHubLabel(townPier,groundY-51,'Beacon Lake Dock');
+ const cast=townFishing?.phase;
+ if(cast==='waiting'||cast==='bite'){
+  const x=player.x+player.w/2,bobX=townDockEnd+36,bobY=groundY+18+Math.sin(time*(cast==='bite'?30:4))*2;
+  ctx.strokeStyle='#f7eed0cc';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x+47,player.y-9);ctx.quadraticCurveTo(bobX-18,groundY-36,bobX,bobY);ctx.stroke();
+  ctx.strokeStyle='#b0dcde99';ctx.beginPath();ctx.ellipse(bobX,bobY+3,10+Math.sin(time*5)*3,2.5,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=cast==='bite'?'#fff6aa':'#fb9c70';ctx.beginPath();ctx.ellipse(bobX,bobY,5,3,0,0,Math.PI*2);ctx.fill();
+  if(cast==='bite')spellSpark(bobX,bobY-8,10,'#fff0a2');
+ }
  drawTownFishingProp(townFishMarket,groundY,true,time);
  drawHubLabel(townFishMarket,groundY-93,'Fish Market');
 }
@@ -1089,7 +1123,9 @@ function finishTownAlarm(){
 }
 
 function enterStoryTown(returning=false){
- enterGroundedStage('town',1680,returning?1120:155);
+ enterGroundedStage('town',townLakeEnd,returning?1120:155);
+ platforms[0].w=townShore;
+ platforms.push({x:townShore,y:groundY,w:townDockEnd-townShore,h:10,townDock:true});
 }
 function enterStoryCamp(region){
  world=region;
@@ -2580,7 +2616,7 @@ function updateHud(){
  healthFillEl.style.width=`${Math.max(0,player.hp)/player.maxHp*100}%`;
  healthTextEl.textContent=`${player.hp} / ${player.maxHp}`;
  progressEl.textContent=stage==='town'?sagaParts[currentStoryAct()-1].title.toUpperCase():'FIELD CAMP';
- abilityEl.textContent=stage==='town'?(fishNotice||(storyProgress?.answeredAlarm?'TOWNSPEOPLE · WAYGATE':'ALARM AT THE WATCHPOST · FISHING PIER TO THE EAST')):'ROUTE BOARD';
+ abilityEl.textContent=stage==='town'?(fishNotice||(storyProgress?.answeredAlarm?'TOWNSPEOPLE · WAYGATE':'ALARM AT THE WATCHPOST · BEACON LAKE DOCK TO THE EAST')):'ROUTE BOARD';
  const fishing=storyProgress?.fishing;
  weaponEl.textContent=stage==='town'?(selectedDevice==='mobile'?'ROD AT THE PIER':'5 · FISHING ROD')+(fishing?` · ${fishing.coins} COINS`:''):'';
  return;
@@ -3437,7 +3473,7 @@ function playerLimits(p){
  const bounded=stage==='boss'||stage==='castle';
  return {
   left:bounded?arena.left+30:0,
-  right:bounded?arena.right-30-p.w:stage==='tutorial'?tutorialMaxX():worldW-p.w
+  right:bounded?arena.right-30-p.w:stage==='tutorial'?tutorialMaxX():stage==='town'&&!p.creatorMode?townDockEnd-p.w:worldW-p.w
  };
 }
 
@@ -6209,8 +6245,9 @@ function drawWorld(){
  if(stage==='castle')drawCastleBackdrop();
  else drawShardboundLandscape(theme);
  if(stage!=='castle'){drawSkyMood();drawAmbient();const haze=ctx.createLinearGradient(0,groundY-118,0,groundY+34);haze.addColorStop(0,'rgba(255,255,255,0)');haze.addColorStop(.72,'rgba(255,255,255,.10)');haze.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=haze;ctx.fillRect(0,groundY-118,W,152)}ctx.save();ctx.translate(-camera,0);if(inStoryHub())drawStoryHub();drawMovingSignals(theme);
+ if(stage==='town')drawBeaconLake(performance.now()*.001);
  platforms.forEach(pl=>{
-  if(pl.x+pl.w<camera-40||pl.x>camera+W+40)return;
+  if(pl.townDock||pl.x+pl.w<camera-40||pl.x>camera+W+40)return;
   ctx.save();
   if(pl.fragile&&pl.triggered&&!pl.falling)ctx.translate(Math.sin(performance.now()/22)*4.2,0);
   const height=pl.y>=groundY?Math.max(pl.h,H-pl.y+28):pl.h;
@@ -7726,7 +7763,7 @@ function drawMagmaheart(){
  ctx.restore();
 }
 function drawEquippedWeapon(p,x,y,worldX,worldY){
- if(canFishInTown()&&townFishing){drawFishingGear(x+19,y+23,1,townFishing.phase,performance.now()*.001);return}
+ if(canFishInTown()&&townFishing){drawFishingGear(x+19,y+23,1,'ready',performance.now()*.001);return}
  if(p.weapon==='chakram'&&chakramInFlight())return;
  const swingActive=p.weapon==='sword'&&p.swing>0,swing=swingActive?swordSwingOffset(p.swing,p.swingDuration):0,lunge=swingActive?swordSwingLunge(p.swing,p.swingDuration):0,equipDuration=p.weaponEquipDuration||.9,equipLeft=p.weaponDrawKind===p.weapon?Math.max(0,Math.min(equipDuration,p.weaponEquipTimer||0)):0,equipT=1-equipLeft/equipDuration,equipEase=equipT*equipT*(3-2*equipT),equipPop=Math.sin(equipT*Math.PI),equipSpin=equipLeft>0?(1-equipEase)*Math.PI*2.35:0,equipFlip=equipLeft>0?.2+.8*Math.abs(Math.cos(equipT*Math.PI*2)):1,handX=x+25+lunge*5,handY=y+25-lunge*2-(equipLeft>0?equipPop*5:0);
  const aim=mouse.active?Math.atan2(mouse.y-(worldY+23),Math.abs(mouse.x+camera-(worldX+15))):0;
