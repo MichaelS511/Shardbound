@@ -2020,9 +2020,9 @@ const courseMaps=[...baseCourseMaps,...lateCourseMaps];
 const trialStart=document.querySelector('#campaignTrialStart');
 const trialReadout=document.querySelector('#campaignTrialReadout');
 const trialKinds=[
- {name:'Warband',objective:'Defeat the marked raiders',seconds:24,color:'#ffbd79'},
- {name:'Sky Relay',objective:'Jump through the rings in order',seconds:18,color:'#b5f6e1'},
- {name:'Gap Sprint',objective:'Cross both gaps to reach the rings',seconds:11,color:'#d3c1ff'}
+ {name:'Warband',objective:'Defeat the armored raiders before time runs out',seconds:18,color:'#ffbd79'},
+ {name:'Sky Relay',objective:'Hit six aerial rings without touching the ground',seconds:10,color:'#b5f6e1'},
+ {name:'Gap Sprint',objective:'Cross both gaps and hit four rings in order',seconds:8,color:'#d3c1ff'}
 ];
 let campaignTrial=null;
 const trialSpeedMultiplier=1.12;
@@ -2190,12 +2190,13 @@ function prepareCampaignTrial(map){
  const x=type===0?Math.floor(firstEnd*.55):firstEnd-142;
  let targets=[];
  if(type===1){
-  targets=map.ledges.filter(([left])=>left>x).sort((a,b)=>a[0]-b[0]).slice(0,3)
-   .map(([left,y,width])=>({x:left+width*.6,y:y-27}));
+  targets=map.ledges.filter(([left])=>left>x).sort((a,b)=>a[0]-b[0]).slice(0,6)
+   .map(([left,y,width])=>({x:left+width*.58,y:y-25}));
  }else if(type===2){
-  targets=map.ground.slice(1,3).map(([left,right])=>({x:left+Math.min(105,(right-left)*.45),y:groundY-26}));
+  targets=map.ground.slice(1,3).map(([left,right])=>({x:left+Math.min(82,(right-left)*.34),y:groundY-39}));
+  targets=[...targets,...targets.map(target=>({x:target.x+Math.min(155,firstEnd*.3),y:target.y-18}))];
  }
- campaignTrial={...trialKinds[type],type,x,targets,next:0,firstEnd,status:'ready',time:0,raiders:[]};
+ campaignTrial={...trialKinds[type],type,x,targets,next:0,firstEnd,status:'ready',time:0,raiders:[],retryDelay:0};
 }
 
 function canStartCampaignTrial(){
@@ -2203,6 +2204,7 @@ function canStartCampaignTrial(){
   campaignTrial?.status==='ready'&&Math.abs(player.x+player.w/2-campaignTrial.x)<90&&player.y>groundY-105;
 }
 
+function campaignTrialRank(){return 1+Math.floor(courseIndex()/3)}
 function beginCampaignTrial(){
  if(!canStartCampaignTrial())return;
  const trial=campaignTrial;
@@ -2213,17 +2215,18 @@ function beginCampaignTrial(){
  canvas.focus({preventScroll:true});
  burst(trial.x,groundY-45,trial.color,12);
  if(trial.type===0){
-  const formation=[
-   {x:trial.x-161,type:'sword',hp:2},
-   {x:trial.x+103,type:'beast',hp:2},
-   {x:trial.x+181,type:'sword',hp:3}
+  const rank=campaignTrialRank(),formation=[
+   {x:trial.x-181,type:'sword',hp:3+rank*2},
+   {x:trial.x+4,type:'beast',hp:4+rank*2},
+   {x:trial.x+178,type:'staff',hp:3+rank*2},
+   {x:trial.x+268,type:'sword',hp:4+rank*2}
   ];
   trial.raiders=formation.map(({x,type,hp},index)=>({
    x:Math.max(38,Math.min(trial.firstEnd-42,x)),y:groundY-42,
-   min:20,max:trial.firstEnd-38,dir:index===0?1:-1,hp,maxHp:hp,
+   min:20,max:trial.firstEnd-34,dir:index%2===0?1:-1,hp,maxHp:hp,
    kind:type==='beast'?'beast':'knight',type,species:currentMode().animal,
-   armored:false,t:.8+index*.3,swing:0,swingDuration:.42,swingHit:false,
-   cooldown:.9,windup:0,pounce:0,vy:0
+   armored:true,t:.48+index*.12,swing:0,swingDuration:.42,swingHit:false,
+   cooldown:.65,windup:0,pounce:0,vy:0,telegraphArmed:false,elite:true,trialRaider:true
   }));
   enemies.push(...trial.raiders);
  }
@@ -2248,13 +2251,20 @@ function updateCampaignTrial(dt){
  const canStart=canStartCampaignTrial();
  trialStart.classList.toggle('hidden',!canStart);
  if(canStart){
-  const label=`${selectedDevice==='mobile'?'':'F · '}${trial.name} · Shards + boon`;
+  const label=`${selectedDevice==='mobile'?'':'F · '}${trial.name} · Hard challenge · Shards + boon`;
   if(trialStart.textContent!==label)trialStart.textContent=label;
  }
 
  if(trial.status==='active'){
   trial.time=Math.max(0,trial.time-dt);
   if(trial.type===0){
+   trial.raiders.filter(enemy=>enemy.hp>0).forEach(enemy=>{
+    enemy.trialPressure=(enemy.trialPressure||0)+dt;
+    if(enemy.trialPressure>=4.5){
+     enemy.trialPressure=0;
+     fireballs.push({x:enemy.x+16,y:enemy.y+23,vx:Math.sign(player.x-enemy.x||1)*315,vy:-42,ay:95,life:2,kind:'fire'});
+    }
+   });
    trial.next=trial.raiders.filter(enemy=>enemy.hp<=0).length;
   }else{
    const target=trial.targets[trial.next];
@@ -2277,7 +2287,8 @@ function updateCampaignTrial(dt){
    return;
   }else if(trial.time<=0){
    trial.status='failed';
-   trial.time=3;
+   trial.retryDelay=2.8;
+   trial.time=trial.retryDelay;
    const raiders=new Set(trial.raiders);
    enemies=enemies.filter(enemy=>!raiders.has(enemy));
    trial.raiders=[];
@@ -2285,12 +2296,15 @@ function updateCampaignTrial(dt){
    const readout=`${trial.objective} · ${trial.next}/${total} · ${Math.ceil(trial.time)}s`;
    if(trialReadout.textContent!==readout)trialReadout.textContent=readout;
   }
- }else if(trial.status==='won'||trial.status==='failed'){
+ }else if(trial.status==='won'){
   trial.time=Math.max(0,trial.time-dt);
-  if(trial.status==='failed'&&!trial.time)trial.status='ready';
+ }else if(trial.status==='failed'){
+  trial.retryDelay=Math.max(0,trial.retryDelay-dt);
+  trial.time=trial.retryDelay;
+  if(!trial.retryDelay)trial.status='ready';
  }
  if(trial.status==='won')trialReadout.textContent=`Trial cleared · +2 shards · ${trial.boon?.label||'+20% burst'}`;
- if(trial.status==='failed')trialReadout.textContent='Time expired · Return to the shrine to retry';
+ if(trial.status==='failed')trialReadout.textContent=`Trial failed · Retry in ${trial.retryDelay.toFixed(1)}s · Return to the shrine`;
  trialReadout.classList.toggle('hidden',trial.status==='ready'||trial.status==='won'&&!trial.time);
 }
 
