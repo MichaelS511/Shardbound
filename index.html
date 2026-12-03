@@ -2653,7 +2653,7 @@ function finishRematch(won){
  ],openRematchHall);
 }
 
-const gravityVaultRooms=[
+const gravityVaultIntroduction=[
  {
   name:'The Inverted Walk',
   hint:'Flip up to cross the gap. Flip down onto the exit landing.',
@@ -2678,7 +2678,124 @@ const gravityVaultRooms=[
  }
 ];
 
+const gravityVaultWings=[
+ {
+  name:'The Vestibule',sky:['#101123','#272244','#162438','#101424'],glow:['#467f8987','#7954a491'],
+  rooms:[
+   vaultBarrierRoom('The Divided Stair','UDU',[248,486,733],84,88),
+   vaultLedgeRoom('The Lantern Span',[[230,191],[420,369],[617,167]],128),
+   vaultBarrierRoom('The Lower Gallery','DUDU',[174,363,555,750],70,80),
+   vaultLedgeRoom('The Suspended Steps',[[220,161],[415,363],[607,197]],112),
+   vaultBarrierRoom('The First Shutter','UDU',[214,468,734],75,82,[345]),
+   vaultLedgeRoom('The Upside Court',[[193,172],[355,386],[523,161],[684,366]],116),
+   vaultBarrierRoom('The Turnabout Hall','UDUD',[169,368,551,753],72,80,[655])
+  ]
+ },
+ {
+  name:'Counterweight Galleries',sky:['#151222','#34243e','#272642','#151723'],glow:['#8a607478','#bb6a9285'],
+  rooms:[
+   vaultLedgeRoom('The Brass Weights',[[200,152],[357,367],[526,196],[697,372]],112),
+   vaultBarrierRoom('The Bell Mouths','UDUD',[185,368,549,759],68,76,[452]),
+   vaultBarrierRoom('The Divided Chimes','DUDU',[170,345,536,758],65,79,[264,648]),
+   vaultLedgeRoom('The Anchor Racks',[[202,166],[371,378],[529,185],[692,358]],105),
+   vaultBarrierRoom('The Clock Landing','UDDU',[174,347,554,766],76,76,[438]),
+   vaultLedgeRoom('The Broken Yoke',[[179,143],[331,381],[494,167],[650,392],[773,144]],100),
+   vaultBarrierRoom('The Reverse Cogs','DUDUD',[155,295,444,607,763],61,75),
+   vaultBarrierRoom('The Two Pendulums','UDUD',[183,371,558,755],68,74,[276,657]),
+   vaultLedgeRoom('The Copper Traverse',[[181,169],[330,365],[481,153],[629,380],[772,164]],96),
+   vaultBarrierRoom('The Counterweight Gate','UDUDU',[157,312,462,606,779],65,74,[390,688])
+  ]
+ },
+ {
+  name:'The Meridian',sky:['#111b2c','#223746','#202843','#131d31'],glow:['#4d97967d','#6577bd8a'],
+  rooms:[
+   vaultLedgeRoom('The Star Survey',[[190,147],[342,373],[484,167],[630,384],[763,142]],93),
+   vaultBarrierRoom('The Broken Meridian','DUDUD',[158,304,453,612,766],61,71,[530]),
+   vaultBarrierRoom('The Crossing Lines','UDUDU',[150,295,444,596,771],62,72,[223,675]),
+   vaultLedgeRoom('The Painted Horizon',[[182,173],[334,392],[483,146],[619,373],[763,162]],92),
+   vaultBarrierRoom('The Sundial Lock','UUDUD',[148,299,464,618,776],65,72,[380,698]),
+   vaultLedgeRoom('The Lower Constellation',[[173,151],[302,371],[433,158],[562,386],[686,143],[793,359]],86),
+   vaultBarrierRoom('The Twin Eclipses','DUDU',[174,371,555,754],78,67,[269,458,657]),
+   vaultLedgeRoom('The Starlight Ladder',[[178,157],[307,383],[427,139],[549,367],[673,156],[798,375]],87),
+   vaultBarrierRoom('The Surveyor’s Passage','UDUDU',[146,302,465,620,780],60,69,[224,537,701]),
+   vaultBarrierRoom('The Meridian Door','UDUDUD',[147,275,405,540,672,801],57,69,[339,607])
+  ]
+ },
+ {
+  name:'The Glassworks',sky:['#191427','#382139','#2b243f','#1a1729'],glow:['#af687786','#9562b28e'],
+  rooms:[
+   vaultLedgeRoom('The Glass Balcony',[[181,147],[310,382],[443,175],[568,370],[689,151],[805,387]],83),
+   vaultBarrierRoom('The Furnace Slits','DUDUD',[153,302,449,605,774],72,64,[227,526,690]),
+   vaultBarrierRoom('The Crucible Doors','UDUDUD',[152,281,410,541,671,800],60,66,[347]),
+   vaultLedgeRoom('The Shard Racks',[[169,158],[301,398],[430,142],[561,374],[690,168],[803,386]],80),
+   vaultBarrierRoom('The Glassblower’s Cage','UDDUD',[147,307,470,624,784],68,64,[225,547,704]),
+   vaultLedgeRoom('The Kiln Crossing',[[183,152],[312,388],[431,149],[559,393],[684,158],[804,368]],78),
+   vaultBarrierRoom('The Floor of Embers','UDUDU',[151,296,447,606,773],70,65,[225,371,530,689]),
+   vaultLedgeRoom('The Thread of Glass',[[180,166],[309,378],[429,141],[558,386],[678,150],[797,383]],75),
+   vaultBarrierRoom('The Quenching Hall','DUDUDU',[145,273,405,535,670,801],58,65,[211,470,735]),
+   vaultBarrierRoom('The Glassworks Seal','UDUDUD',[146,278,408,542,675,806],63,63,[211,344,609])
+  ]
+ },
+ {
+  name:'The Hollow Crown',sky:['#131625','#302944','#2b3b44','#161b2a'],glow:['#9a865b8a','#9e77c499'],
+  rooms:[
+   vaultLedgeRoom('The Crown Fissure',[[172,145],[306,390],[430,156],[558,392],[680,145],[803,383]],73),
+   vaultBarrierRoom('The Throne Guards','UDUDUD',[149,279,411,542,674,805],65,62,[214,477,742]),
+   vaultLedgeRoom('The Gilded Rift',[[176,162],[300,377],[426,137],[549,385],[679,141],[801,390]],71),
+   vaultBarrierRoom('The Regent’s Locks','DUDUDU',[151,280,409,539,673,804],64,61,[214,345,474,739]),
+   vaultLedgeRoom('The Sundered Walk',[[171,142],[298,388],[426,166],[553,383],[680,152],[806,379]],69),
+   vaultBarrierRoom('The Last Alignment','UDUDUD',[146,276,407,539,670,806],68,62,[211,342,472,604,739]),
+   vaultLedgeRoom('The Crown Needlework',[[173,155],[299,395],[429,141],[548,389],[669,153],[789,394]],67),
+   vaultBarrierRoom('The Sovereign’s Lattice','DUDUDU',[149,281,414,548,678,805],67,60,[216,348,479,613,741]),
+   vaultLedgeRoom('The Throne Above',[[170,144],[294,392],[418,137],[542,393],[667,147],[791,390]],65),
+   vaultBarrierRoom('Heart of the Hollow Crown','UDUDUD',[148,281,413,545,677,808],70,60,[212,346,480,612,742])
+  ]
+ }
+];
+
+function vaultBarrierRoom(name,pattern,centers,width,clearance,shutters=[]){
+ const top=112,bottom=448;
+ const hazards=centers.map((x,i)=>pattern[i]==='U'?
+  [x-width/2,top+clearance,width,bottom-top-clearance]:
+  [x-width/2,top,width,bottom-top-clearance]);
+ const seals=centers.map((x,i)=>pattern[i]==='U'?[x,top,-1]:[x,bottom,1]);
+ const pulses=shutters.map((x,i)=>({x:x-8,y:top,w:16,h:bottom-top,period:2.55,phase:i*.49+x*.013}));
+ const hint=shutters.length?'Cross striped shutters while they are dim.':'Follow the open lane above or below each red barrier.';
+ return {name,hint,rails:[[26,bottom,908,1],[26,top,908,-1]],seals,hazards,pulses,exit:890};
+}
+
+function vaultLedgeRoom(name,centers,width){
+ const floor=448;
+ const seals=centers.map(([x,y],i)=>[x,y,i%2===0?-1:1]);
+ const ledges=seals.map(([x,y,direction])=>[x-width/2,y,width,direction]);
+ return {
+  name,hint:'Use the marked ledges. Flip from the edge toward the next seal.',
+  rails:[[26,floor,181,1],...ledges,[840,floor,94,1]],
+  seals,hazards:[[0,506,W,42],[0,0,W,42]],exit:890
+ };
+}
+
+const gravityVaultRooms=[...gravityVaultIntroduction,...gravityVaultWings.flatMap(wing=>wing.rooms)];
+const gravityVaultCheckpointKey='shardboundGravityVaultCheckpoint';
+const gravityVaultCheckpoint=readArcadeData(gravityVaultCheckpointKey);
 let gravityVault=null;
+
+function gravityVaultSavedRoom(){
+ const room=gravityVaultCheckpoint.room;
+ return Number.isInteger(room)&&room>=0&&room<gravityVaultRooms.length?room:0;
+}
+
+function updateGravityVaultTitle(){
+ const room=gravityVaultSavedRoom();
+ document.getElementById('gravityStart').textContent=room>0?'Gravity Vault · '+(room+1):'Gravity Vault';
+}
+
+function saveGravityVaultCheckpoint(room,falls){
+ Object.assign(gravityVaultCheckpoint,{room,falls});
+ saveArcadeData(gravityVaultCheckpointKey,gravityVaultCheckpoint);
+ updateGravityVaultTitle();
+}
+
 
 function playerGravity(){
  return stage==='gravityVault'&&gravityVault?gravityVault.direction:1;
@@ -2689,17 +2806,19 @@ function platformSupportY(platform,direction){
 }
 
 function startGravityVault(){
- gravityVault={room:0,falls:0};
- loadGravityVaultRoom(0);
+ const room=gravityVaultSavedRoom();
+ const falls=gravityVaultCheckpoint.falls;
+ gravityVault={room,falls:room>0&&Number.isInteger(falls)&&falls>=0?falls:0};
+ loadGravityVaultRoom(room);
  gameEl.classList.add('gravity-mode');
 }
 
 function loadGravityVaultRoom(index){
  const room=gravityVaultRooms[index];
  Object.assign(gravityVault,{
-  room:index,direction:1,flipCooldown:0,flipBuffer:0,flipArt:null,recovery:0,
+  room:index,direction:1,flipCooldown:0,flipBuffer:0,flipArt:null,recovery:0,clock:0,
   seals:room.seals.map(([x,y,direction])=>({x,y,direction,lit:false})),
-  hazards:room.hazards.map(([x,y,w,h])=>({x,y,w,h}))
+  hazards:[...room.hazards.map(([x,y,w,h])=>({x,y,w,h})),...(room.pulses||[])]
  });
  enterGroundedStage('gravityVault',W,72);
  platforms=room.rails.map(([x,y,w,direction])=>({
@@ -2754,9 +2873,17 @@ function updateGravityFlip(p,dt){
  updateHud();
 }
 
+function gravityShutterState(hazard,clock){
+ if(!hazard.period)return 'live';
+ const phase=(clock+hazard.phase)%hazard.period;
+ if(phase<1.04)return 'live';
+ return phase>hazard.period-.30?'warning':'off';
+}
+
 function updateGravityVault(p,dt){
  const vault=gravityVault,room=gravityVaultRooms[vault.room];
- if(p.y>H+35||p.y+p.h< -35||vault.hazards.some(h=>rect(h,p))){
+ vault.clock+=dt;
+ if(p.y>H+35||p.y+p.h< -35||vault.hazards.some(h=>rect(h,p)&&gravityShutterState(h,vault.clock)==='live')){
   vault.falls++;
   placeGravityVaultPlayer();
   vault.recovery=1.15;
@@ -2777,14 +2904,16 @@ function updateGravityVault(p,dt){
   updateHud();
  }
  if(vault.direction>0&&Math.abs(feet-room.rails[0][1])<2&&Math.abs(x-room.exit)<27&&vault.seals.every(s=>s.lit)){
-  if(vault.room+1<gravityVaultRooms.length){
-   loadGravityVaultRoom(vault.room+1);
+  const next=vault.room+1,falls=vault.falls;
+  if(next<gravityVaultRooms.length){
+   saveGravityVaultCheckpoint(next,falls);
+   loadGravityVaultRoom(next);
   }else{
-   const falls=vault.falls;
+   saveGravityVaultCheckpoint(0,0);
    returnToArcadeTitle();
    overlay.querySelector('.eyebrow').textContent='Gravity Vault';
    overlay.querySelector('h1').textContent='Vault opened';
-   introText.textContent='You activated every seal across all three chambers.';
+   introText.textContent='You activated every seal across all '+gravityVaultRooms.length+' chambers.';
    gameNote.textContent=falls===0?'Cleared without a reset.':falls+' '+(falls===1?'reset':'resets')+' along the way.';
    keySummary.classList.add('hidden');
   }
@@ -2795,7 +2924,8 @@ function updateGravityVault(p,dt){
 
 function updateGravityHud(){
  const vault=gravityVault,room=gravityVaultRooms[vault.room];
- brandEl.textContent='GRAVITY VAULT';
+ const wing=gravityVaultWings[Math.floor(vault.room/10)];
+ brandEl.textContent='GRAVITY VAULT · '+wing.name.toUpperCase();
  scoreEl.textContent=vault.seals.filter(seal=>seal.lit).length;
  scoreLabelEl.textContent='／ '+vault.seals.length+' SEALS';
  progressEl.textContent=(vault.room+1)+' / '+gravityVaultRooms.length+' · '+room.name.toUpperCase();
@@ -2806,12 +2936,13 @@ function updateGravityHud(){
 
 function drawGravityVault(){
  const vault=gravityVault,room=gravityVaultRooms[vault.room],t=performance.now()*.001;
- const inverted=vault.direction<0;
+ const inverted=vault.direction<0,wing=gravityVaultWings[Math.floor(vault.room/10)];
  ctx.save();
- const sky=enamelGradient(ctx,0,0,0,H,[[0,'#101123'],[.46,'#272244'],[.72,'#162438'],[1,'#101424']]);
+ const [top,upper,lower,bottom]=wing.sky;
+ const sky=enamelGradient(ctx,0,0,0,H,[[0,top],[.46,upper],[.72,lower],[1,bottom]]);
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  const glow=ctx.createRadialGradient(480,inverted?148:398,22,480,270,465);
- glow.addColorStop(0,inverted?'#7954a491':'#467f8987');glow.addColorStop(1,'#1b193000');
+ glow.addColorStop(0,wing.glow[inverted?1:0]);glow.addColorStop(1,'#1b193000');
  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
  // Carved galleries recede behind the playable brass rails.
  for(let x=-66;x<W;x+=154){
@@ -2848,6 +2979,9 @@ function drawGravityVault(){
   for(let x=pl.x+16;x<pl.x+pl.w-10;x+=32)enamelInlay(ctx,x,edge+pl.gravitySide*12,2.3,light,'#2a2038');
  }
  for(const h of vault.hazards){
+  const state=gravityShutterState(h,vault.clock);
+  ctx.save();
+  if(state!=='live')ctx.globalAlpha=state==='warning'?.66:.18;
   const shade=enamelGradient(ctx,h.x,h.y,h.x+h.w,h.y+h.h,[[0,'#462040'],[.5,'#a33c5577'],[1,'#301935']]);
   ctx.fillStyle=shade;ctx.fillRect(h.x,h.y,h.w,h.h);
   ctx.strokeStyle='#ff879c';ctx.lineWidth=1.6;ctx.strokeRect(h.x,h.y,h.w,h.h);
@@ -2855,6 +2989,13 @@ function drawGravityVault(){
   ctx.strokeStyle='#fb9b9b56';ctx.lineWidth=3;
   for(let x=h.x-h.h+(t*20)%18;x<h.x+h.w;x+=18){
    ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+h.h,h.y);ctx.stroke();
+  }
+  ctx.restore();
+  if(h.period&&state!=='live'){
+   ctx.globalAlpha=.85;
+   ctx.fillStyle=state==='warning'?'#ffcd92':'#9ea6c2';
+   ctx.fillRect(h.x-4,h.y,24,5);
+   ctx.fillRect(h.x-4,h.y+h.h-5,24,5);
   }
   ctx.restore();
  }
@@ -8299,7 +8440,7 @@ function drawPlayer(){
  if(mirrored)ctx.restore();ctx.restore()
 }
 function loop(t){requestAnimationFrame(loop);loopStarted=true;const frameInterval=gameState==='playing'?1000/60:1000/10;if(lastDraw&&t-lastDraw+.8<frameInterval)return;lastDraw=t;let dt=(t-last)/1000||0;last=t;update(dt);updateTutorial();updateStoryAction();draw()}
-try{reset();last=performance.now();loopStarted=true;requestAnimationFrame(loop)}catch(error){console.error('Shardbound initial setup failed:',error);gameState='title';overlay.classList.remove('hidden');gameNote.textContent='The game could not start: '+(error&&error.message?error.message:'unknown setup error')}
+try{reset();updateGravityVaultTitle();last=performance.now();loopStarted=true;requestAnimationFrame(loop)}catch(error){console.error('Shardbound initial setup failed:',error);gameState='title';overlay.classList.remove('hidden');gameNote.textContent='The game could not start: '+(error&&error.message?error.message:'unknown setup error')}
 })();
 </script>
 </body>
