@@ -2776,6 +2776,31 @@ function vaultLedgeRoom(name,centers,width){
 }
 
 const gravityVaultRooms=[...gravityVaultIntroduction,...gravityVaultWings.flatMap(wing=>wing.rooms)];
+const campaignGravityPassages={
+ // Briarwild, World 1 · Level 2.
+ 1:{
+  name:'The Hanging Grove',
+  hint:'Flip up to cross the hollow. Gather both seals, then flip down at the far bank.',
+  rails:[[26,448,264,1],[46,124,880,-1],[708,448,228,1]],
+  seals:[[232,124,-1],[635,124,-1]],
+  hazards:[[290,502,418,46]],exit:855,
+  theme:{sky:['#111f22','#254339','#1b352e','#122522'],glow:['#63885f87','#a1936087']}
+ },
+ // Gravity Rift, World 2 · Level 3, before the guardian.
+ 5:{
+  ...vaultBarrierRoom('The Rift Lock','UDUD',[181,362,549,744],70,77,[452]),
+  theme:{sky:['#17152d','#342552','#292744','#131b32'],glow:['#6f6bb38a','#a367ca99']}
+ },
+ // Cinder Veil, World 4 · Level 2.
+ 10:{
+  ...vaultLedgeRoom('The Cinder Traverse',[[208,165],[363,377],[522,156],[682,383],[797,161]],100),
+  theme:{sky:['#21151f','#472a40','#372331','#241a23'],glow:['#b46a5789','#b377a691']}
+ }
+};
+
+function campaignGravityPassage(){
+ return stage==='causeway'&&gameMode==='campaign'&&!player.creatorMode?campaignGravityPassages[courseIndex()]:null;
+}
 const gravityVaultCheckpointKey='shardboundGravityVaultCheckpoint';
 const gravityVaultCheckpoint=readArcadeData(gravityVaultCheckpointKey);
 let gravityVault=null;
@@ -2810,13 +2835,21 @@ function startGravityVault(){
  const falls=gravityVaultCheckpoint.falls;
  gravityVault={room,falls:room>0&&Number.isInteger(falls)&&falls>=0?falls:0};
  loadGravityVaultRoom(room);
- gameEl.classList.add('gravity-mode');
+}
+
+function startCampaignGravityPassage(room){
+ gravityVault={falls:0,campaign:{width:worldW,score}};
+ loadGravityChamber(room);
 }
 
 function loadGravityVaultRoom(index){
- const room=gravityVaultRooms[index];
+ gravityVault.room=index;
+ loadGravityChamber(gravityVaultRooms[index]);
+}
+
+function loadGravityChamber(room){
  Object.assign(gravityVault,{
-  room:index,direction:1,flipCooldown:0,flipBuffer:0,flipArt:null,recovery:0,clock:0,
+  spec:room,direction:1,flipCooldown:0,flipBuffer:0,flipArt:null,recovery:0,clock:0,
   seals:room.seals.map(([x,y,direction])=>({x,y,direction,lit:false})),
   hazards:[...room.hazards.map(([x,y,w,h])=>({x,y,w,h})),...(room.pulses||[])]
  });
@@ -2825,12 +2858,14 @@ function loadGravityVaultRoom(index){
   x,y:direction>0?y:y-24,w,h:24,gravitySide:direction
  }));
  placeGravityVaultPlayer();
+ gameEl.classList.add('gravity-mode');
+ syncCursor();
  updateHud();
 }
 
 function placeGravityVaultPlayer(){
  placePlayerOnGround(72);
- const floor=gravityVaultRooms[gravityVault.room].rails[0][1];
+ const floor=gravityVault.spec.rails[0][1];
  player.y=player.lastSafeY=floor-player.h;
  player.dashCooldown=0;
  gravityVault.direction=1;
@@ -2881,7 +2916,7 @@ function gravityShutterState(hazard,clock){
 }
 
 function updateGravityVault(p,dt){
- const vault=gravityVault,room=gravityVaultRooms[vault.room];
+ const vault=gravityVault,room=vault.spec;
  vault.clock+=dt;
  if(p.y>H+35||p.y+p.h< -35||vault.hazards.some(h=>rect(h,p)&&gravityShutterState(h,vault.clock)==='live')){
   vault.falls++;
@@ -2904,6 +2939,15 @@ function updateGravityVault(p,dt){
   updateHud();
  }
  if(vault.direction>0&&Math.abs(feet-room.rails[0][1])<2&&Math.abs(x-room.exit)<27&&vault.seals.every(s=>s.lit)){
+  if(vault.campaign){
+   worldW=vault.campaign.width;
+   score=vault.campaign.score;
+   gravityVault=null;
+   gameEl.classList.remove('gravity-mode');
+   continuePastCauseway();
+   syncCursor();
+   return true;
+  }
   const next=vault.room+1,falls=vault.falls;
   if(next<gravityVaultRooms.length){
    saveGravityVaultCheckpoint(next,falls);
@@ -2923,26 +2967,27 @@ function updateGravityVault(p,dt){
 }
 
 function updateGravityHud(){
- const vault=gravityVault,room=gravityVaultRooms[vault.room];
+ const vault=gravityVault,room=vault.spec;
  const wing=gravityVaultWings[Math.floor(vault.room/10)];
- brandEl.textContent='GRAVITY VAULT · '+wing.name.toUpperCase();
+ brandEl.textContent=vault.campaign?'CAMPAIGN · GRAVITY PASSAGE':'GRAVITY VAULT · '+wing.name.toUpperCase();
  scoreEl.textContent=vault.seals.filter(seal=>seal.lit).length;
  scoreLabelEl.textContent='／ '+vault.seals.length+' SEALS';
- progressEl.textContent=(vault.room+1)+' / '+gravityVaultRooms.length+' · '+room.name.toUpperCase();
+ const position=vault.campaign?'W'+world+' · L'+level:(vault.room+1)+' / '+gravityVaultRooms.length;
+ progressEl.textContent=position+' · '+room.name.toUpperCase();
  const flip=selectedDevice==='mobile'?'Tap Flip':'V · Flip';
  weaponEl.textContent=flip+' · Gravity '+(vault.direction<0?'↑':'↓');
  abilityEl.textContent=vault.recovery>0?'Back at the entrance. Your seals are saved.':room.hint;
 }
 
 function drawGravityVault(){
- const vault=gravityVault,room=gravityVaultRooms[vault.room],t=performance.now()*.001;
- const inverted=vault.direction<0,wing=gravityVaultWings[Math.floor(vault.room/10)];
+ const vault=gravityVault,room=vault.spec,t=performance.now()*.001;
+ const inverted=vault.direction<0,theme=room.theme||gravityVaultWings[Math.floor(vault.room/10)];
  ctx.save();
- const [top,upper,lower,bottom]=wing.sky;
+ const [top,upper,lower,bottom]=theme.sky;
  const sky=enamelGradient(ctx,0,0,0,H,[[0,top],[.46,upper],[.72,lower],[1,bottom]]);
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  const glow=ctx.createRadialGradient(480,inverted?148:398,22,480,270,465);
- glow.addColorStop(0,wing.glow[inverted?1:0]);glow.addColorStop(1,'#1b193000');
+ glow.addColorStop(0,theme.glow[inverted?1:0]);glow.addColorStop(1,'#1b193000');
  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
  // Carved galleries recede behind the playable brass rails.
  for(let x=-66;x<W;x+=154){
@@ -3710,6 +3755,11 @@ endlessStart.addEventListener('click',event=>{
 function startCastle(){decoys=[];saws=[];barricades=[];stage='castle';score=0;boss=null;saveProgress();castleGate={active:false,kills:0};const segments=[[0,700],[820,1480],[1580,2280],[2380,3000]],spawns=[110,250,390,560,865,990,1120,1280,1410,1625,1750,1900,2070,2230,2410,2500,2585,2670,2755,2810];arena={left:0,right:worldW,portal:{x:worldW-160,y:groundY-88,w:56,h:88}};platforms=segments.map(([x,end])=>({x,y:groundY,w:end-x,h:100})).concat([[250,385,140],[540,335,140],[920,370,150],[1200,320,160],[1680,370,160],[1970,320,150],[2440,375,150],[2700,325,140]].map(([x,y,w])=>({x,y,w,h:20})));shards=[];fireballs=[];shots=[];arrows=[];bossHazards=[];particles=[];enemies=spawns.map((x,i)=>{const [lo,hi]=segments.find(([a,b])=>x>=a&&x<=b);return{x,y:groundY-42,min:Math.max(lo+8,x-65),max:Math.min(hi-40,x+65),dir:i%2?-1:1,hp:2,maxHp:2,t:.9+i*.17,swing:0,swingDuration:.42,swingHit:false,armored:true,type:i%4===0?'sword':i%4===1?'bow':'staff'}});player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=true;player.jumps=0;player.doubleJumpTimer=0;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;camera=0;updateHud()}
 function updateCastleProgress(){if(stage!=='castle'||!castleGate)return;castleGate.kills=enemies.filter(e=>e.hp<=0).length;if(castleGate.kills>=20&&!castleGate.active){castleGate.active=true;burst(arena.portal.x+arena.portal.w/2,arena.portal.y+42,'#cbb0ff',20)}updateHud()}
 function startFinalBoss(){decoys=[];saws=[];barricades=[];victorySequence=null;castleGate=null;enemies=[];shards=[];stage='boss';arena={left:worldW-840,right:worldW-100,portal:{x:worldW-785,y:groundY-88,w:56,h:88}};platforms=[{x:arena.left,y:groundY,w:arena.right-arena.left,h:100}];player.hp=player.maxHp;player.regenTimer=0;player.ultimateSword=true;player.weapon='sword';player.swordCooldown=0;player.x=arena.right-170;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=-1;player.onGround=true;player.jumps=0;player.doubleJumpTimer=0;boss={x:arena.left+340,y:groundY-200,w:200,h:200,hp:950,maxHp:950,attackTimer:1.1,attackCount:0,specialCount:0,specialTimer:3.2,armor:false,armorTimer:0,gravityField:0,face:1,name:'The Final Boss',finalBoss:true,elements:elementNames.slice(),moveClock:0,swordSwing:0,swordQueued:false,colors:{body:'#4a304e',wing:'#a34b56',tail:'#35253e',head:'#d16b63'}};arrows=[];shots=[];fireballs=[];bossHazards=[];particles=[];updateHud()}
+function continuePastCauseway(){
+ if(level===3)enterBossLevel();
+ else nextCourse();
+}
+
 function nextCourse(){saveProgress();level++;stage='causeway';score=0;boss=null;arena=null;player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=false;player.jumps=0;player.doubleJumpTimer=0;player.dropThrough=0;player.dropPlatformY=null;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;loadCourse(level);updateHud()}
 function enterBossPortal(){if(gameMode==='story'&&boss?.sagaFinal&&boss.portalActive){
  storyChannels().add(world);
@@ -4092,7 +4142,7 @@ window.addEventListener('keydown',e=>{if(storySaveMenuBack){
  return;
  }if((e.target===storyQuit||e.target===storyAction)&&(e.code==='Enter'||e.code==='Space'))return;
  if(e.code==='KeyF'&&!e.repeat&&gameState==='playing'&&(inStoryHub()||['storyMission','practice','secret'].includes(stage))){e.preventDefault();interactStoryHub();return}
- if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart,#riftStart,#gravityStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();pressKey(e.code);if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice','gravity'].includes(gameMode)&&stage!=='secret')toggleCreatorMode();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyV'&&!e.repeat)requestGravityFlip();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
+ if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart,#riftStart,#gravityStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();pressKey(e.code);if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice','gravity'].includes(gameMode)&&stage!=='secret'&&stage!=='gravityVault')toggleCreatorMode();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyV'&&!e.repeat)requestGravityFlip();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
 window.addEventListener('keyup',e=>{
  keys[e.code]=false;
  if(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space')releaseJump();
@@ -5129,7 +5179,12 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
 
  if(gameState!=='playing')return;
  if(stage==='causeway'&&campaignGateOpen()&&p.x>worldW-140){
-  if(level===3)enterBossLevel();else nextCourse();
+  const passage=campaignGravityPassage();
+  if(passage){
+   startCampaignGravityPassage(passage);
+   return;
+  }
+  continuePastCauseway();
  }const cameraTarget=Math.max(0,Math.min(worldW-W,p.x-W*.38+Math.max(-52,Math.min(52,p.vx*.13))));camera+=(cameraTarget-camera)*(1-Math.exp(-dt*6.9));p.runDustTimer=Math.max(0,(p.runDustTimer||0)-dt);if(p.onGround&&Math.abs(p.vx)>115&&p.runDustTimer<=0){p.runDustTimer=.16;const theme=stage==='castle'?castleMode:currentMode();particles.push({x:p.x+(p.face>0?3:p.w-3),y:p.y+p.h-2,vx:-p.vx*.12+(Math.random()-.5)*22,vy:-18-Math.random()*24,life:.22,max:.22,color:theme.detail||'#c8b89b',size:1.5+Math.random()});if(particles.length>14)particles.shift()}pickupEffects.forEach(f=>f.time+=dt);pickupEffects=pickupEffects.filter(f=>f.time<f.max);shake=Math.max(0,shake-35*dt);particles=particles.filter(q=>q.life>0);if(particles.length>14)particles.splice(0,particles.length-14);particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;if(!q.trace)q.vy+=q.text?42*dt:330*dt;q.rotation=(q.rotation||0)+(q.spin||0)*dt;q.life-=dt});updateAmbient(dt);
 }
 function roundRect(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r)}
@@ -6732,7 +6787,8 @@ function drawWorld(){
  if(stage==='tutorial')drawTutorialGates();
  if(stage==='causeway'&&worldW-23>=camera&&worldW-133<=camera+W){
   const unlocked=campaignGateOpen();
-  drawTownGate(worldW-79,unlocked,unlocked?'Gate open':'Shard gate');
+  const label=unlocked?(campaignGravityPassage()?'Gravity passage':'Gate open'):'Shard gate';
+  drawTownGate(worldW-79,unlocked,label);
  }
  if(arena){drawArenaWalls();drawArenaPortal()}
  shards.forEach(shard=>{
