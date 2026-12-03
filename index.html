@@ -351,7 +351,11 @@ function drawPainting(painting,overscan=0,focus=.5){
 const scoreEl=document.querySelector('#score'),scoreLabelEl=document.querySelector('.score small'),healthFillEl=document.querySelector('#healthFill'),healthTextEl=document.querySelector('#healthText'),progressEl=document.querySelector('#progress'),abilityEl=document.querySelector('#ability'),weaponEl=document.querySelector('#weapon');
 const W=960,H=540,campaignWidth=3000,campaignShardGoal=10;let worldW=campaignWidth;canvas.tabIndex=0;canvas.addEventListener('pointerdown',()=>canvas.focus());let scale=1,viewX=0,viewY=0,lastDraw=0,hasDrawn=false,loopStarted=false,keys={},gameState='title',last=0,camera=0,particles=[],pickupEffects=[],ambientParticles=[],ambientTimer=0,springPads=[],shake=0,victorySequence=null,mouse={x:W/2,y:H/2,active:false};
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);scale=Math.min(canvas.width/W,canvas.height/H);viewX=(canvas.width-W*scale)/2;viewY=(canvas.height-H*scale)/2;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101c2d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,scale,viewX,viewY);hasDrawn=false}window.addEventListener('resize',resize);resize();
-const groundY=460,groundRunSpeed=360,dashSpeed=780,dashDistance=172,dashDuration=.245,minimumJumpSpeed=405;
+const groundY=460,groundRunSpeed=360,airRunSpeed=374;
+const dashSpeed=780,dashDistance=172,dashDuration=.245;
+const minimumJumpSpeed=365,heldJumpSpeed=480,jumpHoldTime=.25;
+const jumpBufferTime=.16,dashBufferTime=.21;
+let lastMoveDirection=0;
 const tutorialStart=document.querySelector('#tutorialStart'),endlessStart=document.querySelector('#endlessStart');
 const tutorialTip=document.querySelector('#tutorialTip');
 const tutorialText=document.querySelector('#tutorialText');
@@ -974,7 +978,7 @@ function enterGroundedStage(hub,width,spawnX){
 
 function placePlayerOnGround(x){
  Object.assign(player,{x,y:groundY-player.h,vx:0,vy:0,face:1,onGround:true,jumps:0,
-  jumpBuffer:0,jumpHold:0,coyote:0,dropThrough:0,dropSurface:null,dropPlatformY:null,dropAnim:0,doubleJumpTimer:0,
+  jumpBuffer:0,jumpHold:0,dropThrough:0,dropSurface:null,dropPlatformY:null,dropAnim:0,doubleJumpTimer:0,
   dashTimer:0,dashBuffer:0,downStrike:0,dashTrail:null,dashDodgeTimer:0,airDash:false,counterTimer:0,burstArt:null,swordBuffer:0,swordComboTimer:0,swing:0,specialAnim:null,attackAnim:null,undertow:null,vortex:null,
   invuln:0,lastSafeX:x,lastSafeY:groundY-player.h});
  camera=Math.max(0,Math.min(worldW-W,x-W*.38));
@@ -1953,7 +1957,7 @@ function advanceTutorialRoom(skipped){
  setupTutorialRoom();
  if(skipped){
   Object.assign(player,{x:tutorial.safeX,y:tutorial.safeY,vx:0,vy:0,face:1,onGround:true,
-   jumps:0,jumpBuffer:0,jumpHold:0,coyote:0,doubleJumpTimer:0,dropThrough:0,dropPlatformY:null,dropAnim:0});
+   jumps:0,jumpBuffer:0,jumpHold:0,doubleJumpTimer:0,dropThrough:0,dropPlatformY:null,dropAnim:0});
   camera=Math.max(0,Math.min(worldW-W,player.x-W*.38));
   keys={};
   canvas.focus({preventScroll:true});
@@ -2330,7 +2334,7 @@ function drawCampaignTrial(){
  drawHubLabel(target.x,target.y-43,`${trial.next+1} / ${trial.targets.length}`);
 }
 function loadCourse(n){player.counterTimer=0;player.burstArt=null;player.swordBuffer=0;player.swordComboTimer=0;player.dashBuffer=0;player.airDash=false;player.dashTimer=0;player.dashTrail=null;player.dashDodgeTimer=0;groundScars=[];const rank=difficultyRank(),map=courseMaps[Math.min(courseIndex(),courseMaps.length-1)],enemyHp=2+Math.floor((rank-1)/2);const movingIndices=[1,Math.max(3,map.ledges.length-2)];platforms=map.ground.map(([x,end])=>({x,y:groundY,w:end-x,h:100})).concat(map.ledges.map(([x,y,w],i)=>{const slot=movingIndices.indexOf(i),moving=slot>=0;return{x,y,w,h:20,moving,baseX:x,baseY:y,ampX:slot===0?48:0,ampY:slot===1?26:0,phase:0,phaseOffset:slot===1?2.1:0,speed:slot===0?.82:.68,fragile:!moving&&i%4===1,triggered:false,crumbleDelay:1.05,crumbleTimer:1.05,falling:false,fallV:0}}));saws=map.ground.map((segment,i)=>({segment,i})).filter(({i})=>i>0&&i<map.ground.length-1&&i!==2&&i%2===1).slice(0,2).map(({segment,i})=>({x:(segment[0]+segment[1])/2,y:groundY-14,r:17,min:segment[0]+54,max:segment[1]-54,dir:i%2?1:-1,speed:46,spin:i%2?1:-1,phase:i*.9}));springPads=currentMode().biome==='forest'?[{x:350,y:groundY,cooldown:0},{x:830,y:groundY,cooldown:0}]:[];barricades=[];if(map.ground.length>2){const seg=map.ground[2];barricades.push({x:(seg[0]+seg[1])/2-18,y:groundY-58,w:36,h:58,hp:2,maxHp:2,biome:currentMode().biome,alive:true})}shards=map.shards.map(([x,y])=>({x,y,got:false,phase:Math.random()*6}));enemies=map.enemies.map(([x,min,max],i)=>({x,y:groundY-42,min,max,dir:i%2? -1:1,hp:enemyHp,maxHp:enemyHp,t:1+i*.2,swing:0,swingDuration:.42,swingHit:false,kind:'knight',armored:true,flyPhase:i*1.7,type:i%3===0?'bow':i%3===1?'sword':'staff'}));if(currentMode().biome==='shadow'){const seg=map.ground[1],sx=(seg[0]+seg[1])/2;enemies.push({x:sx,y:groundY-42,min:seg[0]+14,max:seg[1]-46,dir:1,hp:enemyHp+2,maxHp:enemyHp+2,t:1.5,cooldown:1.2,swing:0,swingDuration:.4,swingHit:false,kind:'knight',armored:true,type:'stalker'})}if(level===2){const seg=courseMaps[courseIndex()].ground[2],x=(seg[0]+seg[1])/2,en=enemyHp*2;enemies.push({x,y:groundY-42,min:seg[0]+16,max:seg[1]-48,dir:-1,hp:en,maxHp:en,t:1.1,cooldown:1.1,swing:0,swingDuration:.42,swingHit:false,kind:'knight',armored:true,type:courseIndex()%2?'sword':'staff',elite:true})}map.ground.forEach((segment,i)=>{if(i!==1&&i!==3)return;const [a,b]=segment,x=(a+b)/2;enemies.push({x,y:groundY-42,min:a+12,max:b-44,dir:i%2?1:-1,hp:enemyHp,maxHp:enemyHp,t:1.3+i*.2,cooldown:1.4,swing:0,swingDuration:.42,swingHit:false,kind:'beast',species:currentMode().animal,type:'beast',windup:0,pounce:0,vy:0})});arrows=[];shots=[];fireballs=[];bossHazards=[];particles=[];courseHazards=[];courseEffectTimer=1.5;courseHazardCycle=0;const bridgeGapByCourse={1:1,3:0,5:2,7:1};const bridgeGap=bridgeGapByCourse[courseIndex()];if(bridgeGap!==undefined){const gapStart=map.ground[bridgeGap][1],gapEnd=map.ground[bridgeGap+1][0],gapW=gapEnd-gapStart;if(gapW>=135&&gapW<=190)platforms.push({x:gapStart,y:groundY-14,w:gapW,h:20,fragile:true,bridge:true,triggered:false,crumbleDelay:1.3,crumbleTimer:1.3,falling:false,fallV:0})}camera=0;waterZones=courseIndex()===6?[{x:1050,y:280,w:160,h:180}]:[];prepareCampaignTrial(map);prepareCourseChallenge(map)}
-function reset(){creatorEnemies=null;worldW=campaignWidth;groundScars=[];decoys=[];barricades=[];score=0;totalScore=0;camera=0;particles=[];pickupEffects=[];ambientParticles=[];ambientTimer=.1;springPads=[];shake=0;victorySequence=null;stage='causeway';world=1;level=1;boss=null;arena=null;castleGate=null;player={x:80,y:groundY-54,w:30,h:48,vx:0,vy:0,face:1,onGround:false,hp:20,maxHp:20,regenTimer:0,invuln:0,swing:0,swingHits:new Set(),weapon:'sword',weaponEquipTimer:.9,weaponEquipDuration:.9,weaponDrawKind:'sword',swordCooldown:0,chakramCooldown:0,swordParts:[],essences:[],ultimateSword:false,bowCooldown:0,staffCooldown:0,abilityCooldowns:{sword:0,bow:0,staff:0,chakram:0},specialAnim:null,dashCooldown:0,dashTimer:0,dashDodgeTimer:0,counterTimer:0,swordBuffer:0,airDash:false,dashDir:1,dashTargetX:80,ultimateCharge:0,block:0,jumps:0,jumpBuffer:0,jumpHold:0,coyote:0,doubleJumpTimer:0,dropThrough:0,dropAnim:0,dropPlatformY:null,runDustTimer:0,lastSafeX:80,lastSafeY:groundY-48};player.hp=player.maxHp;loadCourse(1);updateHud()}
+function reset(){creatorEnemies=null;worldW=campaignWidth;groundScars=[];decoys=[];barricades=[];score=0;totalScore=0;camera=0;particles=[];pickupEffects=[];ambientParticles=[];ambientTimer=.1;springPads=[];shake=0;victorySequence=null;stage='causeway';world=1;level=1;boss=null;arena=null;castleGate=null;player={x:80,y:groundY-54,w:30,h:48,vx:0,vy:0,face:1,onGround:false,hp:20,maxHp:20,regenTimer:0,invuln:0,swing:0,swingHits:new Set(),weapon:'sword',weaponEquipTimer:.9,weaponEquipDuration:.9,weaponDrawKind:'sword',swordCooldown:0,chakramCooldown:0,swordParts:[],essences:[],ultimateSword:false,bowCooldown:0,staffCooldown:0,abilityCooldowns:{sword:0,bow:0,staff:0,chakram:0},specialAnim:null,dashCooldown:0,dashTimer:0,dashBuffer:0,dashDodgeTimer:0,counterTimer:0,swordBuffer:0,airDash:false,dashDir:1,dashTargetX:80,ultimateCharge:0,block:0,jumps:0,jumpBuffer:0,jumpHold:0,doubleJumpTimer:0,dropThrough:0,dropAnim:0,dropPlatformY:null,runDustTimer:0,lastSafeX:80,lastSafeY:groundY-48};player.hp=player.maxHp;loadCourse(1);updateHud()}
 function chakramInFlight(){
  return shots.some(shot=>shot.type==='chakram'&&shot.life>0);
 }
@@ -2424,6 +2428,9 @@ function pauseGame(){
  if(gameState!=='playing')return;
  gameState='paused';
  keys={};
+ player.jumpBuffer=0;
+ player.dashBuffer=0;
+ releaseJump();
  syncCursor();
  overlay.querySelector('.eyebrow').textContent='Journey paused';
  overlay.querySelector('h1').textContent='Paused';
@@ -3360,8 +3367,18 @@ function counterDamage(base,enabled,x,y){
  updateWeaponHud();
  return base*1.5;
 }
+function pressKey(code){
+ if(!keys[code]){
+  if(code==='ArrowLeft'||code==='KeyA')lastMoveDirection=-1;
+  if(code==='ArrowRight'||code==='KeyD')lastMoveDirection=1;
+ }
+ keys[code]=true;
+}
+
 function movementDirection(){
- return Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA));
+ const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
+ if(left&&right)return lastMoveDirection;
+ return right?1:left?-1:0;
 }
 
 function playerLimits(p){
@@ -3389,15 +3406,13 @@ function groundSurfaceAt(p,x){
 }
 
 function tryDash(){
- if(gameState!=='playing')return;
- const p=player;
- if(p.dashCooldown>.21)return;
- if(p.dashCooldown>0||p.dashTimer>0){
-  p.dashBuffer=.23;
-  return;
- }
+ if(gameState==='playing')player.dashBuffer=dashBufferTime;
+}
+
+function useBufferedDash(p,move){
+ if(!(p.dashBuffer>0)||p.dashCooldown>0||p.dashTimer>0)return;
  p.dashBuffer=0;
- const dir=movementDirection()||p.face;
+ const dir=move||p.face;
  const {left,right}=playerLimits(p);
  let destination=stopAtBarricade(p,Math.max(left,Math.min(right,p.x+dir*dashDistance)));
  if(p.onGround&&!groundSurfaceAt(p,destination)){
@@ -3408,7 +3423,9 @@ function tryDash(){
    destination=dir>0?Math.min(destination,Math.max(p.x,safe)):Math.max(destination,Math.min(p.x,safe));
   }
  }
- const distance=Math.abs(destination-p.x),groundRoll=p.onGround;
+ const distance=Math.abs(destination-p.x);
+ if(distance<2)return;
+ const groundRoll=p.onGround;
  p.dashCounterEarned=false;
  p.dashDir=p.face=dir;
  p.dashTargetX=destination;
@@ -3454,43 +3471,44 @@ function releaseJump(){
  }
 }
 
-function tryJump(){if(gameState==='playing')player.jumpBuffer=.20}
+function tryJump(){
+ if(gameState==='playing')player.jumpBuffer=jumpBufferTime;
+}
 
-function useBufferedJump(p,dt){
- // A jump is available only while grounded; walking off a ledge does not grant one.
- const firstJump=p.onGround;
- const rolling=p.dashTrail?.groundRoll;
- if(p.jumpBuffer<=0)return;
- p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
- if(p.creatorMode)return;
+function useBufferedJump(p,move){
+ if(p.jumpBuffer<=0||p.creatorMode)return false;
  if(inWater(p)){
   p.vy=Math.min(p.vy,-145);
   p.jumpBuffer=0;
-  return;
+  return true;
  }
- if(!firstJump&&(p.jumps===0||p.jumps>=2))return;
+ const firstJump=p.onGround;
+ // Walking or dropping off a ledge doesn't unlock the second jump.
+ if(!firstJump&&p.jumps!==1)return false;
  if(p.dashTimer>0){
-  if(!rolling||dashDuration-p.dashTimer<.065)return;
+  const cancelDelay=p.dashTrail?.groundRoll ? .065 : .085;
+  if(dashDuration-p.dashTimer<cancelDelay)return false;
   p.dashTimer=0;
   p.dashDodgeTimer=0;
-  p.vx=(movementDirection()||p.dashDir)*groundRunSpeed*(p.speedBonus||1);
+  resetIncompleteWindRoute();
+  p.vx=(move||p.dashDir)*groundRunSpeed*(p.speedBonus||1);
  }
- if(!firstJump){
+ if(firstJump){
+  burst(p.x+p.w/2,p.y+p.h,'#b7c9d2',4);
+  movementTrace(p.x+p.w/2,p.y+p.h,'#c1e2e4',.72);
+ }else{
   p.doubleJumpTimer=.42;
   if(stage==='tutorial'&&tutorialRooms[tutorial.room].skill==='doubleJump')tutorial.skillUsed=true;
   burst(p.x+p.w/2,p.y+p.h/2,'#a8efff',8);
- }else{
-  burst(p.x+p.w/2,p.y+p.h,'#b7c9d2',4);
-  movementTrace(p.x+p.w/2,p.y+p.h,'#c1e2e4',.72);
  }
- p.airDash=false;
  const held=jumpHeld();
- p.vy=held?-470:-minimumJumpSpeed;
- p.jumpHold=held?.24:0;
+ p.vy=held?-heldJumpSpeed:-minimumJumpSpeed;
+ p.jumpHold=held?jumpHoldTime:0;
  p.onGround=false;
- p.coyote=0;
+ p.airDash=false;
  p.jumps=firstJump?1:2;
  p.jumpBuffer=0;
+ return true;
 }
 function inWater(p=player){return stage==='causeway'&&waterZones.some(z=>p.x+p.w>z.x&&p.x<z.x+z.w&&p.y+p.h>z.y&&p.y<z.y+z.h)}
 
@@ -3673,8 +3691,7 @@ function tryDrop(){
  player.dropPlatformY=player.y+player.h;
  player.dropSurface=groundSurfaceAt(player,player.x);
  player.vy=95;
- player.coyote=0;
- player.jumps=1;
+ player.jumps=0;
  player.onGround=false;
 }
 window.addEventListener('keydown',e=>{if(storySaveMenuBack){
@@ -3686,13 +3703,15 @@ window.addEventListener('keydown',e=>{if(storySaveMenuBack){
  return;
  }if((e.target===storyQuit||e.target===storyAction)&&(e.code==='Enter'||e.code==='Space'))return;
  if(e.code==='KeyF'&&!e.repeat&&gameState==='playing'&&(inStoryHub()||['storyMission','practice','secret'].includes(stage))){e.preventDefault();interactStoryHub();return}
- if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart,#riftStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();keys[e.code]=true;if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice'].includes(gameMode)&&stage!=='secret')toggleCreatorMode();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
+ if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart,#riftStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();pressKey(e.code);if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice'].includes(gameMode)&&stage!=='secret')toggleCreatorMode();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
 window.addEventListener('keyup',e=>{
  keys[e.code]=false;
  if(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space')releaseJump();
 });
 window.addEventListener('blur',()=>{
  keys={};
+ player.jumpBuffer=0;
+ player.dashBuffer=0;
  releaseJump();
 });
 document.querySelectorAll('.touch button').forEach(button=>{
@@ -3717,7 +3736,7 @@ document.querySelectorAll('.touch button').forEach(button=>{
   button.setPointerCapture?.(event.pointerId);
   const first=held.size===0;
   held.add(event.pointerId);
-  keys[key]=true;
+  pressKey(key);
   if(first&&key==='Space')tryJump();
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave']){
@@ -4542,6 +4561,47 @@ function landOnPlatform(player,previousY){
  player.lastSafeY=player.y;
 }
 
+function updatePlayerHorizontal(p,move,wet,ice,dt){
+ if(p.dashTimer>0){
+  p.vx=p.dashDir*dashSpeed;
+  return;
+ }
+ if(p.creatorMode){
+  p.vx=move*330;
+  p.vy=(Number(!!(keys.KeyS||keys.ArrowDown))-Number(jumpHeld()))*330;
+  p.onGround=false;
+  if(move)p.face=move;
+  return;
+ }
+ if(wet){
+  p.vx=(p.vx+move*760*dt)*Math.pow(.18,dt);
+  const swimForce=jumpHeld()?-760:keys.KeyS||keys.ArrowDown?600:-300;
+  p.vy=Math.max(-250,Math.min(250,p.vy+swimForce*dt));
+  if(move)p.face=move;
+  return;
+ }
+ if(ice){
+  // Ice still carries momentum after the player releases the controls.
+  if(move){
+   const target=move*337*(p.speedBonus||1);
+   p.vx+=Math.max(-1965*dt,Math.min(1965*dt,target-p.vx));
+   p.face=move;
+  }else p.vx*=Math.pow(.68,dt);
+  return;
+ }
+ const speed=(p.onGround?groundRunSpeed:airRunSpeed)*(p.speedBonus||1);
+ if(move){
+  const reversing=move*p.vx<0;
+  const acceleration=p.onGround?(reversing?13600:10400):(reversing?11200:8100);
+  const delta=move*speed-p.vx;
+  p.vx+=Math.max(-acceleration*dt,Math.min(acceleration*dt,delta));
+  p.face=move;
+ }else{
+  const brakingStep=(p.onGround?10600:5100)*dt;
+  p.vx=Math.abs(p.vx)<=brakingStep?0:p.vx-Math.sign(p.vx)*brakingStep;
+ }
+}
+
 function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rematch)rematch.seconds+=dt;if(victorySequence){victorySequence.time+=dt;if(victorySequence.time>=4)finish('won');return}syncCreatorEnemies();let p=player;updateMovingPlatforms(dt);updateAstralUnderflow(p,dt);if(gameState!=='playing')return;decoys.forEach(d=>d.life-=dt);decoys=decoys.filter(d=>d.life>0);groundScars.forEach(s=>s.life-=dt);groundScars=groundScars.filter(s=>s.life>0);p.invuln=Math.max(0,p.invuln-dt);p.hitFlash=Math.max(0,(p.hitFlash||0)-dt);p.weaponSwapTimer=Math.max(0,(p.weaponSwapTimer||0)-dt);if(p.attackAnim){p.attackAnim.time=Math.max(0,p.attackAnim.time-dt);if(p.attackAnim.time<=0)p.attackAnim=null}p.landTimer=Math.max(0,(p.landTimer||0)-dt);p.weaponEquipTimer=Math.max(0,(p.weaponEquipTimer||0)-dt);p.swing=Math.max(0,p.swing-dt);if(p.vortex){p.vortex.life-=dt;if(p.vortex.life<=0)p.vortex=null}if(p.burstArt){p.burstArt.time-=dt;if(p.burstArt.time<=0)p.burstArt=null}const attackStep=dt*(stage==='endless'?endlessRun.attackRate:1);
  p.swordCooldown=Math.max(0,p.swordCooldown-attackStep);
  p.chakramCooldown=Math.max(0,(p.chakramCooldown||0)-attackStep);
@@ -4552,29 +4612,27 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
   p.swordBuffer=Math.max(0,p.swordBuffer-dt);
   if(p.swordBuffer>0&&p.swing<=0&&p.swordCooldown<=0&&p.dashTimer<=0)startSwordSwing(p);
  }
- if(p.abilityCooldowns)for(const k of Object.keys(p.abilityCooldowns))p.abilityCooldowns[k]=Math.max(0,p.abilityCooldowns[k]-dt*(1+(p.cooldownBonus||0)));if(p.specialAnim){const a=p.specialAnim;if(a.kind==='staff'&&a.element==='void'){for(const e of enemies){if(e.hp<=0)continue;const dx=a.x-(e.x+16),dy=a.y-(e.y+21),dist=Math.hypot(dx,dy);if(dist<170&&dist>2){const pull=Math.min(78*dt,(170-dist)*.8);e.x=Math.max(e.min??0,Math.min(e.max??worldW-32,e.x+dx/dist*pull))}}}a.time=Math.max(0,a.time-dt);if(!a.time){if(a.kind==='staff'){if(p.vortex?.element==='magma'&&p.vortex.x===a.x&&p.vortex.y===a.y)p.vortex.impactLife=p.vortex.life;const fire='#ff642b';burst(a.x,a.y,fire,24);burst(a.x,a.y,'#ffd36a',12);for(let i=-2;i<=2;i++){const px=a.x+i*24;particles.push({x:px,y:a.y,vx:0,vy:-65,life:.42,max:.42,color:i%2?'#ff8c35':'#ffe16a',size:7})}for(const e of enemies){if(e.hp>0&&Math.hypot(e.x+16-a.x,e.y+21-a.y)<100){e.hp=Math.max(0,e.hp-enemyHitDamage(e,2,e.x+16,e.y+21));applyEssenceEffects(e,Math.sign(e.x-a.x));if(stage==='castle'&&e.hp<=0)updateCastleProgress()}}if(boss&&boss.hp>0&&!boss.armor&&Math.hypot(boss.x+boss.w/2-a.x,boss.y+boss.h/2-a.y)<112){boss.hp=Math.max(0,boss.hp-bossHitDamage(boss.x+boss.w/2,boss.y+boss.h/2));applyEssenceEffects(boss,Math.sign(boss.x-a.x));updateHud();if(boss.hp<=0)advanceBossLevel()}}p.specialAnim=null}}p.dropThrough=Math.max(0,p.dropThrough-dt);p.dropAnim=Math.max(0,(p.dropAnim||0)-dt);p.doubleJumpTimer=Math.max(0,p.doubleJumpTimer-dt);useBufferedJump(p,dt);
+ if(p.abilityCooldowns)for(const k of Object.keys(p.abilityCooldowns))p.abilityCooldowns[k]=Math.max(0,p.abilityCooldowns[k]-dt*(1+(p.cooldownBonus||0)));if(p.specialAnim){const a=p.specialAnim;if(a.kind==='staff'&&a.element==='void'){for(const e of enemies){if(e.hp<=0)continue;const dx=a.x-(e.x+16),dy=a.y-(e.y+21),dist=Math.hypot(dx,dy);if(dist<170&&dist>2){const pull=Math.min(78*dt,(170-dist)*.8);e.x=Math.max(e.min??0,Math.min(e.max??worldW-32,e.x+dx/dist*pull))}}}a.time=Math.max(0,a.time-dt);if(!a.time){if(a.kind==='staff'){if(p.vortex?.element==='magma'&&p.vortex.x===a.x&&p.vortex.y===a.y)p.vortex.impactLife=p.vortex.life;const fire='#ff642b';burst(a.x,a.y,fire,24);burst(a.x,a.y,'#ffd36a',12);for(let i=-2;i<=2;i++){const px=a.x+i*24;particles.push({x:px,y:a.y,vx:0,vy:-65,life:.42,max:.42,color:i%2?'#ff8c35':'#ffe16a',size:7})}for(const e of enemies){if(e.hp>0&&Math.hypot(e.x+16-a.x,e.y+21-a.y)<100){e.hp=Math.max(0,e.hp-enemyHitDamage(e,2,e.x+16,e.y+21));applyEssenceEffects(e,Math.sign(e.x-a.x));if(stage==='castle'&&e.hp<=0)updateCastleProgress()}}if(boss&&boss.hp>0&&!boss.armor&&Math.hypot(boss.x+boss.w/2-a.x,boss.y+boss.h/2-a.y)<112){boss.hp=Math.max(0,boss.hp-bossHitDamage(boss.x+boss.w/2,boss.y+boss.h/2));applyEssenceEffects(boss,Math.sign(boss.x-a.x));updateHud();if(boss.hp<=0)advanceBossLevel()}}p.specialAnim=null}}p.dropThrough=Math.max(0,p.dropThrough-dt);p.dropAnim=Math.max(0,(p.dropAnim||0)-dt);p.doubleJumpTimer=Math.max(0,p.doubleJumpTimer-dt);
  p.dashCooldown=Math.max(0,p.dashCooldown-dt);
  p.dashDodgeTimer=Math.max(0,(p.dashDodgeTimer||0)-dt);
- if(p.dashBuffer>0){
-  p.dashBuffer=Math.max(0,p.dashBuffer-dt);
-  if(p.dashCooldown<=0&&p.dashTimer<=0){p.dashBuffer=0;tryDash()}
- }
 
  if(p.counterTimer>0)p.counterTimer=Math.max(0,p.counterTimer-dt);
  updateWeaponHud();
  if(p.dashTrail){p.dashTrail.time=Math.max(0,p.dashTrail.time-dt);if(!p.dashTrail.time)p.dashTrail=null}if(p.hp<p.maxHp){p.regenTimer+=dt;if(p.regenTimer>=4){p.hp=Math.min(p.maxHp,p.hp+1);p.regenTimer-=4;updateHud()}}else p.regenTimer=0;updateFragilePlatforms(dt);springPads.forEach(pad=>pad.cooldown=Math.max(0,pad.cooldown-dt));
- const move=movementDirection(),wet=inWater(p),ice=onFrostSheet(p);if(p.creatorMode){p.vx=move*330;p.vy=((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp||keys.Space)?1:0);p.vy*=330;p.onGround=false}if(p.dashTimer>0){p.vx=p.dashDir*dashSpeed}else if(wet){p.vx+=move*760*dt;p.vx*=Math.pow(.18,dt);if(jumpHeld())p.vy-=760*dt;else if(keys.KeyS||keys.ArrowDown)p.vy+=600*dt;else p.vy-=300*dt;p.vy=Math.max(-250,Math.min(250,p.vy));if(move)p.face=move}else if(move){
- const target=move*(ice?337:groundRunSpeed)*(p.speedBonus||1);
- const acceleration=ice?1900:p.onGround?(move*p.vx<0?8900:5700):4000;
- p.vx+=Math.max(-acceleration*dt,Math.min(acceleration*dt,target-p.vx));p.face=move;
- }else{
-  if(ice)p.vx*=Math.pow(.68,dt);
-  else p.vx=Math.sign(p.vx)*Math.max(0,Math.abs(p.vx)-(p.onGround?5950:1950)*dt);
- }if(p.dashTimer<=0&&onFrostSheet(p)&&move){p.vx+=move*65*dt;p.vx=Math.max(-337*(p.speedBonus||1),Math.min(337*(p.speedBonus||1),p.vx))}if(stage==='boss'&&boss&&boss.gravityField>0)p.vx+=Math.sign(boss.x-p.x)*(world===3?760:480)*dt;
+ if(p.onGround&&!groundSurfaceAt(p,p.x))p.onGround=false;
+ const move=movementDirection(),wet=inWater(p),ice=onFrostSheet(p);
+ const jumped=useBufferedJump(p,move);
+ if(!jumped)useBufferedDash(p,move);
+ updatePlayerHorizontal(p,move,wet,ice,dt);
+ if(stage==='boss'&&boss&&boss.gravityField>0)p.vx+=Math.sign(boss.x-p.x)*(world===3?760:480)*dt;
  const dashing=p.dashTimer>0;
  if(p.onGround&&!dashing)p.gaitPhase=((p.gaitPhase||0)+Math.abs(p.vx)*dt*.052)%(Math.PI*2);
  const gravityScale=p.creatorMode||dashing&&p.airDash?0:p.specialAnim?.kind==='staff'&&p.specialAnim.element==='void'?.5:1;
- if(!wet)p.vy+=(p.vy<0&&p.jumpHold>0&&jumpHeld()?520:1150)*gravityScale*dt;
+ if(!wet){
+  const holdingRise=p.vy<0&&p.jumpHold>0&&jumpHeld();
+  const gravity=holdingRise?560:p.vy>0?1400:1150;
+  p.vy+=gravity*gravityScale*dt;
+ }
  p.jumpHold=p.vy<0?Math.max(0,p.jumpHold-dt):0;
  const oldX=p.x,oldY=p.y,{left,right}=playerLimits(p);
  let destination=p.x+p.vx*dt;
@@ -4585,7 +4643,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
   crossCourseWindRing(p,oldX);
   strikeAlongDash(p,oldX);
   p.dashTimer=Math.max(0,p.dashTimer-dt);
-  const reached=p.x===p.dashTargetX&&Math.abs(p.dashTrail.distance)>.01;
+  const reached=p.dashDir*(p.dashTargetX-p.x)<.01;
   if(p.dashTimer===0||reached||p.x!==destination){
    resetIncompleteWindRoute();
    p.dashTimer=0;
@@ -4596,7 +4654,21 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  p.y+=p.vy*dt;
  if(p.creatorMode)p.y=Math.max(8,Math.min(H-p.h-8,p.y));
  p.onGround=false;
- landOnPlatform(p,oldY);if(p.onGround){for(const pad of springPads)if(pad.cooldown<=0&&p.x+p.w>pad.x-22&&p.x<pad.x+22&&Math.abs(p.y+p.h-pad.y)<4){p.vy=-720;p.onGround=false;pad.cooldown=.8;burst(pad.x,pad.y-20,'#c8ee87',15);break}}if(!p.creatorMode&&(p.y>H+100||(stage==='causeway'&&courseIndex()===0&&p.y+p.h>=groundY+36&&lavaGapAt(p.x+p.w/2))))recoverFromFall(p);for(const saw of saws){const cx=Math.max(p.x,Math.min(saw.x,p.x+p.w)),cy=Math.max(p.y,Math.min(saw.y,p.y+p.h));if(Math.hypot(saw.x-cx,saw.y-cy)<saw.r+2)damage(true,saw.x)}
+ landOnPlatform(p,oldY);
+ if(p.onGround){
+  for(const pad of springPads){
+   if(pad.cooldown>0||p.x+p.w<=pad.x-22||p.x>=pad.x+22||Math.abs(p.y+p.h-pad.y)>=4)continue;
+   p.vy=-720;
+   p.onGround=false;
+   pad.cooldown=.8;
+   burst(pad.x,pad.y-20,'#c8ee87',15);
+   break;
+  }
+ }
+ if(p.onGround&&!jumped)useBufferedJump(p,move);
+ p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
+ p.dashBuffer=Math.max(0,p.dashBuffer-dt);
+ if(!p.creatorMode&&(p.y>H+100||(stage==='causeway'&&courseIndex()===0&&p.y+p.h>=groundY+36&&lavaGapAt(p.x+p.w/2))))recoverFromFall(p);for(const saw of saws){const cx=Math.max(p.x,Math.min(saw.x,p.x+p.w)),cy=Math.max(p.y,Math.min(saw.y,p.y+p.h));if(Math.hypot(saw.x-cx,saw.y-cy)<saw.r+2)damage(true,saw.x)}
  if(arenaPortalOpen()&&rect({x:p.x,y:p.y,w:p.w,h:p.h},arena.portal)){
   enterBossPortal();
   if(gameState==='story'||inStoryHub())return;
@@ -4658,7 +4730,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  if(gameState!=='playing')return;
  if(stage==='causeway'&&campaignGateOpen()&&p.x>worldW-140){
   if(level===3)enterBossLevel();else nextCourse();
- }const cameraTarget=Math.max(0,Math.min(worldW-W,p.x-W*.38+Math.max(-52,Math.min(52,p.vx*.13))));camera+=(cameraTarget-camera)*(1-Math.exp(-dt*6.9));p.runDustTimer=Math.max(0,(p.runDustTimer||0)-dt);if(p.onGround&&Math.abs(p.vx)>115&&p.runDustTimer<=0){p.runDustTimer=.16;const theme=stage==='castle'?castleMode:currentMode();particles.push({x:p.x+(p.face>0?3:p.w-3),y:p.y+p.h-2,vx:-p.vx*.12+(Math.random()-.5)*22,vy:-18-Math.random()*24,life:.22,max:.22,color:theme.detail||'#c8b89b',size:1.5+Math.random()});if(particles.length>14)particles.shift()}pickupEffects.forEach(f=>f.time+=dt);pickupEffects=pickupEffects.filter(f=>f.time<f.max);shake=Math.max(0,shake-35*dt);particles=particles.filter(q=>q.life>0);if(particles.length>14)particles.splice(0,particles.length-14);particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;if(!q.trace)q.vy+=q.text?42*dt:330*dt;q.rotation=(q.rotation||0)+(q.spin||0)*dt;q.life-=dt});updateAmbient(dt);
+ }const cameraTarget=Math.max(0,Math.min(worldW-W,p.x-W*.38+Math.max(-52,Math.min(52,p.vx*.13))));camera+=(cameraTarget-camera)*(1-Math.exp(-dt*10.5));p.runDustTimer=Math.max(0,(p.runDustTimer||0)-dt);if(p.onGround&&Math.abs(p.vx)>115&&p.runDustTimer<=0){p.runDustTimer=.16;const theme=stage==='castle'?castleMode:currentMode();particles.push({x:p.x+(p.face>0?3:p.w-3),y:p.y+p.h-2,vx:-p.vx*.12+(Math.random()-.5)*22,vy:-18-Math.random()*24,life:.22,max:.22,color:theme.detail||'#c8b89b',size:1.5+Math.random()});if(particles.length>14)particles.shift()}pickupEffects.forEach(f=>f.time+=dt);pickupEffects=pickupEffects.filter(f=>f.time<f.max);shake=Math.max(0,shake-35*dt);particles=particles.filter(q=>q.life>0);if(particles.length>14)particles.splice(0,particles.length-14);particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;if(!q.trace)q.vy+=q.text?42*dt:330*dt;q.rotation=(q.rotation||0)+(q.spin||0)*dt;q.life-=dt});updateAmbient(dt);
 }
 function roundRect(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r)}
 function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();roundRect(x,y,w,h,r);ctx.fill()}
