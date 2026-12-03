@@ -353,7 +353,7 @@ const W=960,H=540,campaignWidth=3000,campaignShardGoal=10;let worldW=campaignWid
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);scale=Math.min(canvas.width/W,canvas.height/H);viewX=(canvas.width-W*scale)/2;viewY=(canvas.height-H*scale)/2;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101c2d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,scale,viewX,viewY);hasDrawn=false}window.addEventListener('resize',resize);resize();
 const groundY=460,groundRunSpeed=414,airRunSpeed=430;
 const dashSpeed=780,dashDistance=172,dashDuration=.245;
-const minimumJumpSpeed=365,heldJumpSpeed=480,jumpHoldTime=.25;
+const minimumJumpSpeed=347,heldJumpSpeed=452,jumpHoldTime=.25;
 const jumpBufferTime=.16,dashBufferTime=.21;
 let lastMoveDirection=0;
 const tutorialStart=document.querySelector('#tutorialStart'),endlessStart=document.querySelector('#endlessStart');
