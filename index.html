@@ -2068,6 +2068,80 @@ const lateCourseMaps=[
  {ground:[[0,500],[650,970],[1130,1470],[1640,1960],[2140,2490],[2680,3000]],ledges:[[420,395,150],[590,315,145],[870,385,145],[1050,300,150],[1370,375,150],[1530,285,150],[1830,370,150],[2020,290,150],[2370,380,145],[2560,300,150],[2800,375,140]],shards:[[100,415],[340,415],[500,330],[760,415],[1220,415],[1420,315],[1730,415],[1910,250],[2240,415],[2840,330]],enemies:[[250,140,420],[820,720,900],[1350,1270,1430],[2320,2230,2420]]}
 ];
 const courseMaps=[...baseCourseMaps,...lateCourseMaps];
+// The final crossing of each Campaign course. Each entry gives the distance
+// from the old gate, top height, width, and optional platform motion.
+const campaignCrossings=[
+ {name:'Ember Steps',ledges:[[70,405,154],[247,352,152],[427,382,148],[610,332,145],[791,386,154],[975,420,142]]},
+ {name:'Canopy Walk',ledges:[[65,395,150],[245,320,144,'lift'],[419,366,147],[593,301,137],[781,342,146,'drift'],[967,403,148]]},
+ {name:'Iron Scaffolds',ledges:[[78,404,144],[261,371,129,'drift'],[434,310,134],[612,380,124,'crumble'],[789,322,138],[973,401,137]]},
+ {name:'Glass Dunes Crossing',ledges:[[88,400,140],[258,340,130],[432,392,143,'crumble'],[621,336,127],[802,363,145,'drift'],[980,408,132]]},
+ {name:'Storm Ladder',ledges:[[70,394,142],[256,324,130],[431,366,135,'lift'],[612,289,139],[794,360,127,'drift'],[978,407,134]]},
+ {name:'Rift Causeway',ledges:[[81,389,133],[251,335,126,'drift'],[434,277,129],[616,364,123,'crumble'],[797,304,134],[978,393,135]]},
+ {name:'Ice Shelf Crossing',ledges:[[78,407,138],[265,356,119],[440,315,143,'lift'],[625,390,119],[802,343,123,'drift'],[978,399,130]]},
+ {name:'Hollow Lanterns',ledges:[[85,393,127],[260,344,122,'crumble'],[439,294,130],[622,377,126],[809,322,124,'lift'],[983,399,120]]},
+ {name:'Prism Stair',ledges:[[74,395,132],[261,318,121,'lift'],[434,267,124],[620,329,120,'drift'],[798,378,130],[982,404,127]]},
+ {name:'Starfall Islands',ledges:[[83,396,128],[252,323,119,'drift'],[440,284,123],[620,365,113,'lift'],[811,306,119],[982,408,121]]},
+ {name:'Cinder Lattice',ledges:[[89,394,121],[268,342,113,'crumble'],[441,285,120],[627,367,114,'crumble'],[806,320,118],[983,397,122]]},
+ {name:'Thunder Spires',ledges:[[89,399,120],[260,337,122,'lift'],[436,276,116],[620,349,112,'drift'],[810,299,116],[978,397,121]]},
+ {name:'Root Bridges',ledges:[[91,398,124],[270,337,112,'crumble'],[449,281,119],[625,359,112,'lift'],[812,309,118],[984,393,120]]},
+ {name:'Dawn Arches',ledges:[[92,397,116],[269,326,110,'drift'],[444,269,112],[624,333,109,'crumble'],[805,306,113,'lift'],[982,400,119]]},
+ {name:'Convergence Climb',ledges:[[95,396,112],[272,327,108,'lift'],[452,259,111],[626,351,104,'crumble'],[807,288,108,'drift'],[987,392,116]]}
+];
+const crossingBankX=4140,crossingWidth=4400;
+
+function addCampaignCrossing(){
+ const spec=campaignCrossings[courseIndex()];
+ const groundShards=shards.filter(shard=>shard.y>=groundY-48);
+ const upperLedges=platforms.filter(pl=>pl.h===20&&!pl.moving&&!pl.fragile&&pl.y>=groundY-122&&pl.y<=groundY-60);
+ // Lead players onto the elevated route through the existing course.
+ for(const [i,shard] of groundShards.slice(1,4).entries()){
+  if(!upperLedges.length)break;
+  const targetX=640+i*915;
+  const ledge=upperLedges.reduce((nearest,pl)=>Math.abs(pl.x-targetX)<Math.abs(nearest.x-targetX)?pl:nearest);
+  upperLedges.splice(upperLedges.indexOf(ledge),1);
+  shard.x=ledge.x+ledge.w/2;
+  shard.y=ledge.y-29;
+ }
+ for(const [i,[offset,y,w,kind]] of spec.ledges.entries()){
+  const x=campaignWidth+offset,moving=kind==='lift'||kind==='drift',fragile=kind==='crumble';
+  platforms.push({
+   x,y,w,h:24,campaignCrossing:true,moving,fragile,
+   baseX:x,baseY:y,ampX:kind==='drift'?30:0,ampY:kind==='lift'?21:0,
+   phase:0,phaseOffset:0,speed:1.28,crumbleDelay:.95,crumbleTimer:.95,fallV:0
+  });
+  if(!moving&&!fragile&&i>0){
+   shards.push({x:x+w/2,y:y-29,got:false,phase:i*.87});
+  }
+ }
+ platforms.push({x:crossingBankX,y:groundY,w:crossingWidth-crossingBankX,h:100});
+ worldW=crossingWidth;
+}
+
+function drawCampaignCrossing(){
+ if(gameMode!=='campaign'||stage!=='causeway')return;
+ const t=performance.now()*.001,theme=currentMode(),color=elementColors[theme.element]||'#dcf4dc';
+ if(camera+W>campaignWidth-180&&camera<campaignWidth-30){
+  drawHubLabel(campaignWidth-105,groundY-67,campaignCrossings[courseIndex()].name);
+ }
+ for(const pl of platforms){
+  if(!pl.campaignCrossing||pl.falling||pl.x+pl.w<camera||pl.x>camera+W)continue;
+  ctx.save();
+  const lipY=pl.y+4,inset=7;
+  enamelLine(ctx,[[pl.x+inset,lipY],[pl.x+pl.w-inset,lipY]],color,1.7);
+  for(const x of [pl.x+9,pl.x+pl.w-9])enamelInlay(ctx,x,lipY+2,2.2,'#fff2c0','#45384a');
+  if(pl.fragile){
+   const alpha=pl.triggered?.9:.6;
+   ctx.globalAlpha=alpha;
+   drawPrism(pl.x+pl.w/2,pl.y-8,3.8,5.8,'#ffac86','#532b46',.8);
+  }else if(!pl.moving){
+   const x=pl.x+pl.w/2;
+   ctx.globalAlpha=.4+Math.sin(t*2+x)*.16;
+   enamelLine(ctx,[[x-8,lipY+10],[x,lipY+4],[x+8,lipY+10]],'#fff3bc',1.2);
+  }
+  ctx.restore();
+ }
+}
+
 const trialStart=document.querySelector('#campaignTrialStart');
 const trialReadout=document.querySelector('#campaignTrialReadout');
 const trialKinds=[
@@ -2337,7 +2411,7 @@ function drawCampaignTrial(){
  ctx.restore();
  drawHubLabel(target.x,target.y-43,`${trial.next+1} / ${trial.targets.length}`);
 }
-function loadCourse(n){player.counterTimer=0;player.burstArt=null;player.swordBuffer=0;player.swordComboTimer=0;player.dashBuffer=0;player.airDash=false;player.dashTimer=0;player.dashTrail=null;player.dashDodgeTimer=0;groundScars=[];const rank=difficultyRank(),map=courseMaps[Math.min(courseIndex(),courseMaps.length-1)],enemyHp=2+Math.floor((rank-1)/2);const movingIndices=[1,Math.max(3,map.ledges.length-2)];platforms=map.ground.map(([x,end])=>({x,y:groundY,w:end-x,h:100})).concat(map.ledges.map(([x,y,w],i)=>{const slot=movingIndices.indexOf(i),moving=slot>=0;return{x,y,w,h:20,moving,baseX:x,baseY:y,ampX:slot===0?48:0,ampY:slot===1?26:0,phase:0,phaseOffset:slot===1?2.1:0,speed:slot===0?.82:.68,fragile:!moving&&i%4===1,triggered:false,crumbleDelay:1.05,crumbleTimer:1.05,falling:false,fallV:0}}));saws=map.ground.map((segment,i)=>({segment,i})).filter(({i})=>i>0&&i<map.ground.length-1&&i!==2&&i%2===1).slice(0,2).map(({segment,i})=>({x:(segment[0]+segment[1])/2,y:groundY-14,r:17,min:segment[0]+54,max:segment[1]-54,dir:i%2?1:-1,speed:46,spin:i%2?1:-1,phase:i*.9}));springPads=currentMode().biome==='forest'?[{x:350,y:groundY,cooldown:0},{x:830,y:groundY,cooldown:0}]:[];barricades=[];if(map.ground.length>2){const seg=map.ground[2];barricades.push({x:(seg[0]+seg[1])/2-18,y:groundY-58,w:36,h:58,hp:2,maxHp:2,biome:currentMode().biome,alive:true})}shards=map.shards.map(([x,y])=>({x,y,got:false,phase:Math.random()*6}));enemies=map.enemies.map(([x,min,max],i)=>({x,y:groundY-42,min,max,dir:i%2? -1:1,hp:enemyHp,maxHp:enemyHp,t:1+i*.2,swing:0,swingDuration:.42,swingHit:false,kind:'knight',armored:true,flyPhase:i*1.7,type:i%3===0?'bow':i%3===1?'sword':'staff'}));if(currentMode().biome==='shadow'){const seg=map.ground[1],sx=(seg[0]+seg[1])/2;enemies.push({x:sx,y:groundY-42,min:seg[0]+14,max:seg[1]-46,dir:1,hp:enemyHp+2,maxHp:enemyHp+2,t:1.5,cooldown:1.2,swing:0,swingDuration:.4,swingHit:false,kind:'knight',armored:true,type:'stalker'})}if(level===2){const seg=courseMaps[courseIndex()].ground[2],x=(seg[0]+seg[1])/2,en=enemyHp*2;enemies.push({x,y:groundY-42,min:seg[0]+16,max:seg[1]-48,dir:-1,hp:en,maxHp:en,t:1.1,cooldown:1.1,swing:0,swingDuration:.42,swingHit:false,kind:'knight',armored:true,type:courseIndex()%2?'sword':'staff',elite:true})}map.ground.forEach((segment,i)=>{if(i!==1&&i!==3)return;const [a,b]=segment,x=(a+b)/2;enemies.push({x,y:groundY-42,min:a+12,max:b-44,dir:i%2?1:-1,hp:enemyHp,maxHp:enemyHp,t:1.3+i*.2,cooldown:1.4,swing:0,swingDuration:.42,swingHit:false,kind:'beast',species:currentMode().animal,type:'beast',windup:0,pounce:0,vy:0})});arrows=[];shots=[];fireballs=[];bossHazards=[];particles=[];courseHazards=[];courseEffectTimer=1.5;courseHazardCycle=0;const bridgeGapByCourse={1:1,3:0,5:2,7:1};const bridgeGap=bridgeGapByCourse[courseIndex()];if(bridgeGap!==undefined){const gapStart=map.ground[bridgeGap][1],gapEnd=map.ground[bridgeGap+1][0],gapW=gapEnd-gapStart;if(gapW>=135&&gapW<=190)platforms.push({x:gapStart,y:groundY-14,w:gapW,h:20,fragile:true,bridge:true,triggered:false,crumbleDelay:1.3,crumbleTimer:1.3,falling:false,fallV:0})}camera=0;waterZones=courseIndex()===6?[{x:1050,y:280,w:160,h:180}]:[];prepareCampaignTrial(map);prepareCourseChallenge(map)}
+function loadCourse(n){if(gameMode==='campaign')worldW=campaignWidth;player.counterTimer=0;player.burstArt=null;player.swordBuffer=0;player.swordComboTimer=0;player.dashBuffer=0;player.airDash=false;player.dashTimer=0;player.dashTrail=null;player.dashDodgeTimer=0;groundScars=[];const rank=difficultyRank(),map=courseMaps[Math.min(courseIndex(),courseMaps.length-1)],enemyHp=2+Math.floor((rank-1)/2);const movingIndices=[1,Math.max(3,map.ledges.length-2)];platforms=map.ground.map(([x,end])=>({x,y:groundY,w:end-x,h:100})).concat(map.ledges.map(([x,y,w],i)=>{const slot=movingIndices.indexOf(i),moving=slot>=0;return{x,y,w,h:20,moving,baseX:x,baseY:y,ampX:slot===0?48:0,ampY:slot===1?26:0,phase:0,phaseOffset:slot===1?2.1:0,speed:slot===0?.82:.68,fragile:!moving&&i%4===1,triggered:false,crumbleDelay:1.05,crumbleTimer:1.05,falling:false,fallV:0}}));saws=map.ground.map((segment,i)=>({segment,i})).filter(({i})=>i>0&&i<map.ground.length-1&&i!==2&&i%2===1).slice(0,2).map(({segment,i})=>({x:(segment[0]+segment[1])/2,y:groundY-14,r:17,min:segment[0]+54,max:segment[1]-54,dir:i%2?1:-1,speed:46,spin:i%2?1:-1,phase:i*.9}));springPads=currentMode().biome==='forest'?[{x:350,y:groundY,cooldown:0},{x:830,y:groundY,cooldown:0}]:[];barricades=[];if(map.ground.length>2){const seg=map.ground[2];barricades.push({x:(seg[0]+seg[1])/2-18,y:groundY-58,w:36,h:58,hp:2,maxHp:2,biome:currentMode().biome,alive:true})}shards=map.shards.map(([x,y])=>({x,y,got:false,phase:Math.random()*6}));enemies=map.enemies.map(([x,min,max],i)=>({x,y:groundY-42,min,max,dir:i%2? -1:1,hp:enemyHp,maxHp:enemyHp,t:1+i*.2,swing:0,swingDuration:.42,swingHit:false,kind:'knight',armored:true,flyPhase:i*1.7,type:i%3===0?'bow':i%3===1?'sword':'staff'}));if(currentMode().biome==='shadow'){const seg=map.ground[1],sx=(seg[0]+seg[1])/2;enemies.push({x:sx,y:groundY-42,min:seg[0]+14,max:seg[1]-46,dir:1,hp:enemyHp+2,maxHp:enemyHp+2,t:1.5,cooldown:1.2,swing:0,swingDuration:.4,swingHit:false,kind:'knight',armored:true,type:'stalker'})}if(level===2){const seg=courseMaps[courseIndex()].ground[2],x=(seg[0]+seg[1])/2,en=enemyHp*2;enemies.push({x,y:groundY-42,min:seg[0]+16,max:seg[1]-48,dir:-1,hp:en,maxHp:en,t:1.1,cooldown:1.1,swing:0,swingDuration:.42,swingHit:false,kind:'knight',armored:true,type:courseIndex()%2?'sword':'staff',elite:true})}map.ground.forEach((segment,i)=>{if(i!==1&&i!==3)return;const [a,b]=segment,x=(a+b)/2;enemies.push({x,y:groundY-42,min:a+12,max:b-44,dir:i%2?1:-1,hp:enemyHp,maxHp:enemyHp,t:1.3+i*.2,cooldown:1.4,swing:0,swingDuration:.42,swingHit:false,kind:'beast',species:currentMode().animal,type:'beast',windup:0,pounce:0,vy:0})});arrows=[];shots=[];fireballs=[];bossHazards=[];particles=[];courseHazards=[];courseEffectTimer=1.5;courseHazardCycle=0;const bridgeGapByCourse={1:1,3:0,5:2,7:1};const bridgeGap=bridgeGapByCourse[courseIndex()];if(bridgeGap!==undefined){const gapStart=map.ground[bridgeGap][1],gapEnd=map.ground[bridgeGap+1][0],gapW=gapEnd-gapStart;if(gapW>=135&&gapW<=190)platforms.push({x:gapStart,y:groundY-14,w:gapW,h:20,fragile:true,bridge:true,triggered:false,crumbleDelay:1.3,crumbleTimer:1.3,falling:false,fallV:0})}camera=0;waterZones=courseIndex()===6?[{x:1050,y:280,w:160,h:180}]:[];if(gameMode==='campaign')addCampaignCrossing();prepareCampaignTrial(map);prepareCourseChallenge(map)}
 function reset(){creatorEnemies=null;worldW=campaignWidth;groundScars=[];decoys=[];barricades=[];score=0;totalScore=0;camera=0;particles=[];pickupEffects=[];ambientParticles=[];ambientTimer=.1;springPads=[];shake=0;victorySequence=null;stage='causeway';world=1;level=1;boss=null;arena=null;castleGate=null;player={x:80,y:groundY-54,w:30,h:48,vx:0,vy:0,face:1,onGround:false,hp:20,maxHp:20,regenTimer:0,invuln:0,swing:0,swingHits:new Set(),weapon:'sword',weaponEquipTimer:.9,weaponEquipDuration:.9,weaponDrawKind:'sword',swordCooldown:0,chakramCooldown:0,swordParts:[],essences:[],ultimateSword:false,bowCooldown:0,staffCooldown:0,abilityCooldowns:{sword:0,bow:0,staff:0,chakram:0},specialAnim:null,dashCooldown:0,dashTimer:0,dashBuffer:0,dashDodgeTimer:0,counterTimer:0,swordBuffer:0,airDash:false,dashDir:1,dashTargetX:80,ultimateCharge:0,block:0,jumps:0,jumpBuffer:0,jumpHold:0,doubleJumpTimer:0,dropThrough:0,dropAnim:0,dropPlatformY:null,runDustTimer:0,lastSafeX:80,lastSafeY:groundY-48};player.hp=player.maxHp;loadCourse(1);updateHud()}
 function chakramInFlight(){
  return shots.some(shot=>shot.type==='chakram'&&shot.life>0);
@@ -2468,7 +2542,7 @@ const bossVariants=[
  {name:'Physics Phantom',body:'#555078',accent:'#d0a5ff'}
 ];
 function setupBoss(){const spec=groupBosses[world-1],mode=currentMode(),h=world===4?104:150;boss={x:worldW-500,y:groundY-h,baseY:groundY-h,w:world===4?222:160,h,hp:spec.hp,maxHp:spec.hp,attackTimer:1.6,attackCount:0,specialCount:0,specialTimer:3.8,armor:false,armorTimer:0,gravityField:0,face:1,name:spec.name,worldBoss:true,bossWorld:world,element:spec.element,elements:spec.elements,exposed:0,colors:mode,moveClock:0,moveDir:-1,chargeTimer:0,chargeCooldown:2.2,chargeDir:-1,swordSwing:0,swordQueued:false};arrows=[];shots=[];fireballs=[];bossHazards=[];particles=[];camera=Math.max(0,Math.min(worldW-W,player.x-W*.38));updateHud()}
-function enterBossLevel(){decoys=[];saws=[];barricades=[];stage='boss';arena={left:worldW-840,right:worldW-100,portal:{x:worldW-785,y:groundY-88,w:56,h:88}};platforms=[{x:arena.left,y:groundY,w:arena.right-arena.left,h:100}];enemies=[];player.hp=player.maxHp;player.regenTimer=0;player.x=worldW-230;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=-1;player.onGround=true;player.jumps=0;player.doubleJumpTimer=0;player.lastSafeX=player.x;player.lastSafeY=player.y;saveProgress();setupBoss();if(gameMode==='story')showStoryGuardian(false)}
+function enterBossLevel(){if(gameMode==='campaign')worldW=campaignWidth;decoys=[];saws=[];barricades=[];stage='boss';arena={left:worldW-840,right:worldW-100,portal:{x:worldW-785,y:groundY-88,w:56,h:88}};platforms=[{x:arena.left,y:groundY,w:arena.right-arena.left,h:100}];enemies=[];player.hp=player.maxHp;player.regenTimer=0;player.x=worldW-230;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=-1;player.onGround=true;player.jumps=0;player.doubleJumpTimer=0;player.lastSafeX=player.x;player.lastSafeY=player.y;saveProgress();setupBoss();if(gameMode==='story')showStoryGuardian(false)}
 function advanceBossLevel(){if(!boss||boss.portalActive)return;boss.hp=0;if(riftRun){finishRiftRun(true);return}if(rematch){finishRematch(true);return}if(boss.finalBoss||boss.worldBoss)rememberGuardian(boss.finalBoss?6:boss.bossWorld);boss.portalActive=true;boss.swordSwing=0;boss.armor=false;boss.gravityField=0;fireballs=[];shots=[];arrows=[];bossHazards=[];player.hp=player.maxHp;player.regenTimer=0;if(gameMode==='story'&&boss.sagaFinal){
  showStoryScene(sagaParts[2].title,'The Last Keeper defeated',[['The Champion','Take this last light back to the beacon.']],showUpgradeChoices);
  }else if(gameMode==='story'&&boss.worldBoss)showStoryGuardian(true,showUpgradeChoices);else showUpgradeChoices();updateHud()}
@@ -4317,7 +4391,7 @@ function updateWorldBossFight(p,dt){const b=boss,w=b.bossWorld,left=arena.left+7
  b.specialCount=(b.specialCount||0)+1;queueBossCue(type,p,b.elements[b.attackCount%b.elements.length]||b.element);b.specialTimer=(w===1?6.2:w===2?5.2:w===3?4.7:5.4)*(b.desperate?.61:1.22)}tickBossCue(b,dt)}
 
 function updateBossFight(p,dt){if(!boss||boss.hp<=0)return;if(boss.worldBoss){updateWorldBossFight(p,dt);return}if(boss.hp<=0)return;if(boss.finalBoss)moveChampion(p,dt);else moveLevelBoss(p,dt,1);boss.face=p.x+p.w/2<boss.x+boss.w/2?-1:1;boss.desperate=boss.hp<=boss.maxHp*.4;boss.attackTimer-=dt*(boss.desperate?2:1);boss.specialTimer-=dt*(boss.desperate?2:1);boss.swordSwing=Math.max(0,(boss.swordSwing||0)-dt);const swordBoss=boss.finalBoss||level===4;if(swordBoss&&!boss.swordQueued&&boss.attackTimer<=.46&&boss.attackTimer>0){boss.swordSwing=.46;boss.swordQueued=true;}if(boss.armorTimer>0){boss.armorTimer-=dt;if(boss.armorTimer<=0)boss.armor=false}if(boss.gravityField>0)boss.gravityField-=dt;if(boss.specialTimer<=0){const m=boss.finalBoss?boss.specialCount%5+1:level;boss.specialCount++;const type=bossCueType(m,false,boss.finalBoss),element=boss.finalBoss?boss.elements[boss.specialCount%boss.elements.length]:(boss.element||currentMode().element);if(m===4&&!boss.finalBoss){boss.armor=true;boss.armorTimer=1.8;burst(boss.x+boss.w/2,boss.y+55,'#aebfce',10)}if(m===5&&!boss.finalBoss)boss.gravityField=2.8;queueBossCue(type,p,element);boss.specialTimer=(boss.finalBoss?5.5:[6,5,4.2,5.4,4.8][level-1])*(boss.desperate?.61:1.22)}if(boss.attackTimer<=0){let sx=boss.x+(boss.face>0?boss.w-5:5),sy=boss.y+43,dx=p.x+p.w/2-sx,dy=p.y+p.h/2-sy,angle=Math.atan2(dy,dx),m=boss.finalBoss?boss.attackCount%5+1:level;const fire=(a,speed,kind,extra={})=>fireballs.push({x:sx,y:sy,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:5,kind,...extra});if(boss.desperate){for(let i=0;i<16;i++){const a=i*Math.PI*2/16+performance.now()*.001,element=boss.finalBoss?boss.elements[(boss.attackCount+i)%boss.elements.length]:(boss.element||currentMode().element);fire(a,205+(i%3)*22,projectileKind(element),{element})}}else if(boss.finalBoss){const element=boss.elements[boss.attackCount%boss.elements.length],kind=projectileKind(element),speed=185+boss.attackCount%4*22;for(let i=-1;i<=1;i++)fire(angle+i*.2,speed,kind,{ay:element==='gravity'?210:0,element})}else{const element=boss.element||currentMode().element,kind=projectileKind(element),speed=element==='ice'?285:element==='shadow'?190:element==='crystal'?235:205;for(let i=-1;i<=1;i++)fire(angle+i*.16,speed,kind,{element,ay:element==='gravity'?260:0})}boss.attackCount++;boss.swordQueued=false;boss.attackTimer=(boss.finalBoss?1.3+Math.random()*.25:[2.25,1.8,1.1,2.6,.72][level-1]+Math.random()*.18)*(boss.desperate?.61:1.22)}tickBossCue(boss,dt)}
-function lavaGapAt(x){return !courseMaps[0].ground.some(([a,b])=>x>=a&&x<=b)}
+function lavaGapAt(x){return !platforms.some(pl=>pl.y===groundY&&!pl.falling&&x>=pl.x&&x<=pl.x+pl.w)}
 function recoverFromFall(p){
  resetIncompleteWindRoute();
  p.counterTimer=0;
@@ -4339,8 +4413,11 @@ function recoverFromFall(p){
   p.hp=p.maxHp;
   updateHud();
  }else damage(false);if(gameState==='playing'){p.x=p.lastSafeX;p.y=p.lastSafeY;p.vx=0;p.vy=0;p.onGround=true;p.jumps=0;p.doubleJumpTimer=0;p.swing=0;p.block=0;p.invuln=Math.max(p.invuln,1.15);particles=[];shake=0;camera=Math.max(0,Math.min(worldW-W,p.x-W*.38))}}
-function updateMovingPlatforms(dt){if(stage!=='causeway')return;for(const saw of saws){saw.x+=saw.dir*saw.speed*dt;if(saw.x<saw.min){saw.x=saw.min;saw.dir=1}else if(saw.x>saw.max){saw.x=saw.max;saw.dir=-1}}for(const pl of platforms){if(!pl.moving)continue;const oldX=pl.x,oldY=pl.y,riding=player.onGround&&Math.abs(player.y+player.h-oldY)<5&&player.x+player.w>oldX&&player.x<oldX+pl.w;pl.phase+=dt*pl.speed;pl.x=pl.baseX+Math.sin(pl.phase+pl.phaseOffset)*pl.ampX;pl.y=pl.baseY+Math.sin(pl.phase+pl.phaseOffset)*pl.ampY;if(riding){player.x+=pl.x-oldX;player.y+=pl.y-oldY;player.lastSafeX=player.x;player.lastSafeY=player.y}}}
-function updateFragilePlatforms(dt){for(const pl of platforms){if(!pl.fragile||!pl.triggered)continue;if(!pl.falling){pl.crumbleTimer-=dt;if(pl.crumbleTimer<=0){pl.falling=true;pl.fallV=35;burst(pl.x+pl.w/2,pl.y,'#d9c6a0',7)}}else{pl.fallV+=1150*dt;pl.y+=pl.fallV*dt;if(pl.y>H+90)pl.remove=true}}platforms=platforms.filter(pl=>!pl.remove)}
+function updateMovingPlatforms(dt){if(stage!=='causeway')return;for(const saw of saws){saw.x+=saw.dir*saw.speed*dt;if(saw.x<saw.min){saw.x=saw.min;saw.dir=1}else if(saw.x>saw.max){saw.x=saw.max;saw.dir=-1}}for(const pl of platforms){if(!pl.moving)continue;const oldX=pl.x,oldY=pl.y,riding=player.onGround&&Math.abs(player.y+player.h-oldY)<5&&player.x+player.w>oldX&&player.x<oldX+pl.w;pl.phase+=dt*pl.speed;pl.x=pl.baseX+Math.sin(pl.phase+pl.phaseOffset)*pl.ampX;pl.y=pl.baseY+Math.sin(pl.phase+pl.phaseOffset)*pl.ampY;if(riding){player.x+=pl.x-oldX;player.y+=pl.y-oldY;if(!pl.campaignCrossing){player.lastSafeX=player.x;player.lastSafeY=player.y}}}}
+function updateFragilePlatforms(dt){for(const pl of platforms){if(!pl.fragile||!pl.triggered)continue;if(!pl.falling){pl.crumbleTimer-=dt;if(pl.crumbleTimer<=0){pl.falling=true;pl.fallV=35;burst(pl.x+pl.w/2,pl.y,'#d9c6a0',7)}}else{pl.fallV+=1150*dt;pl.y+=pl.fallV*dt;if(pl.y>H+90){
+ if(pl.campaignCrossing)Object.assign(pl,{y:pl.baseY,triggered:false,falling:false,fallV:0,crumbleTimer:pl.crumbleDelay});
+ else pl.remove=true;
+ }}}platforms=platforms.filter(pl=>!pl.remove)}
 function damage(showEffect=true,sourceX=null){
  if(gameState!=='playing'||inStoryHub()||player.creatorMode)return;
  if(player.invuln>0||player.dashDodgeTimer>0){
@@ -4963,6 +5040,7 @@ function landOnPlatform(player,previousY){
  player.dropSurface=null;
  player.dropAnim=0;
  player.dropPlatformY=null;
+ if(surface.campaignCrossing&&(surface.moving||surface.fragile))return;
  const footing=Math.max(0,(surface.w-player.w)/2);
  const inset=Math.min(4,footing);
  player.lastSafeX=Math.max(surface.x+inset,Math.min(surface.x+surface.w-player.w-inset,player.x));
@@ -6738,6 +6816,7 @@ function drawWorld(){
  if(stage==='rift'&&riftRun)drawRiftSeals();
  drawCampaignTrial();
  drawCourseChallenge();
+ drawCampaignCrossing();
  if(stage==='town'){
   drawBeaconDock(townPier,groundY);
   drawHubLabel(townPier,groundY-51,'Beacon Lake Dock');
