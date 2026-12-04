@@ -2929,7 +2929,7 @@ function updateGravityHud(){
  scoreEl.textContent=vault.seals.filter(seal=>seal.lit).length;
  scoreLabelEl.textContent='／ '+vault.seals.length+' SEALS';
  progressEl.textContent=(vault.room+1)+' / '+gravityVaultRooms.length+' · '+room.name.toUpperCase();
- const flip=selectedDevice==='mobile'?'Tap Flip':'V · Flip';
+ const flip=selectedDevice==='mobile'?'Tap playfield or Flip':'Click playfield or press V';
  weaponEl.textContent=flip+' · Gravity '+(vault.direction<0?'↑':'↓');
  abilityEl.textContent=vault.recovery>0?'Back at the entrance. Your seals are saved.':room.hint;
 }
@@ -3942,7 +3942,20 @@ function lungeToMarkedEnemy(p){
 function trackMouse(e){if(e.pointerType!=='mouse'&&!(e.pointerType==='touch'&&gameEl.classList.contains('mobile-mode')&&!e.target.closest('.touch')))return;const r=canvas.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;mouse.x=(e.clientX-r.left-ox)/s;mouse.y=(e.clientY-r.top-oy)/s;mouse.active=mouse.x>=0&&mouse.x<=W&&mouse.y>=0&&mouse.y<=H}
 gameEl.addEventListener('pointermove',trackMouse);
 gameEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')mouse.active=false});
-gameEl.addEventListener('pointerdown',e=>{const attackPointer=e.pointerType==='mouse'&&e.button===0||e.pointerType==='touch'&&gameEl.classList.contains('mobile-mode');if(attackPointer&&!e.target.closest('.touch')&&!e.target.closest('.overlay,.tutorial-tip,.story-scene,.story-action,.upgrade-modal')){e.preventDefault();trackMouse(e);attack(1)}});
+gameEl.addEventListener('pointerdown',e=>{
+ if(stage==='gravityVault'){
+  if(e.target===canvas&&(e.button===0||e.pointerType==='touch')){
+   e.preventDefault();
+   requestGravityFlip();
+  }
+  return;
+ }
+ const attackPointer=e.pointerType==='mouse'&&e.button===0||e.pointerType==='touch'&&gameEl.classList.contains('mobile-mode');
+ if(!attackPointer||e.target.closest('.touch,.overlay,.tutorial-tip,.story-scene,.story-action,.upgrade-modal'))return;
+ e.preventDefault();
+ trackMouse(e);
+ attack(1);
+});
 function startSwordSwing(p){
  const heavy=p.swordComboTimer>0&&p.swordComboStep===2;
  p.swordComboStep=heavy?0:p.swordComboTimer>0?p.swordComboStep+1:1;
@@ -8275,6 +8288,7 @@ function drawMagmaheart(t=performance.now()*.001){
  ctx.restore();
 }
 function drawEquippedWeapon(p,x,y,worldX,worldY){
+ if(stage==='gravityVault')return;
  if(p.weapon==='chakram'&&chakramInFlight())return;
  const swingActive=p.weapon==='sword'&&p.swing>0,swing=swingActive?swordSwingOffset(p.swing,p.swingDuration):0,lunge=swingActive?swordSwingLunge(p.swing,p.swingDuration):0,equipDuration=p.weaponEquipDuration||.9,equipLeft=p.weaponDrawKind===p.weapon?Math.max(0,Math.min(equipDuration,p.weaponEquipTimer||0)):0,equipT=1-equipLeft/equipDuration,equipEase=equipT*equipT*(3-2*equipT),equipPop=Math.sin(equipT*Math.PI),equipSpin=equipLeft>0?(1-equipEase)*Math.PI*2.35:0,equipFlip=equipLeft>0?.2+.8*Math.abs(Math.cos(equipT*Math.PI*2)):1,handX=x+25+lunge*5,handY=y+25-lunge*2-(equipLeft>0?equipPop*5:0);
  const aim=mouse.active?Math.atan2(mouse.y-(worldY+23),Math.abs(mouse.x+camera-(worldX+15))):0;
