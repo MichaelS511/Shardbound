@@ -282,7 +282,7 @@
   <canvas id="game" aria-label="Side scrolling knight platform game"></canvas>
   <img id="titlePainting" class="title-painting" alt="" aria-hidden="true" src="shardbound-title-painting.jpg">
   <img id="townPainting" class="title-painting" alt="" aria-hidden="true" src="shardbound-beacon-town-painting.jpg">
-  <div class="hud"><div><div class="brand">Shardbound</div><div class="score"><span id="score">0</span> <small>／ 10 SHARDS</small></div><div class="weapon" id="weapon">SWORD [1]</div></div><div class="right-hud"><div class="health"><div class="health-track"><div class="health-fill" id="healthFill"></div></div><span id="healthText">20 / 20</span></div><div class="progress" id="progress">WORLD 1 · LEVEL 1 / 3</div><div class="ability" id="ability">GRASSLAND</div></div></div>
+  <div class="hud"><div><div class="brand">Shardbound</div><div class="score"><span id="score">0</span> <small>／ 15 SHARDS</small></div><div class="weapon" id="weapon">SWORD [1]</div></div><div class="right-hud"><div class="health"><div class="health-track"><div class="health-fill" id="healthFill"></div></div><span id="healthText">20 / 20</span></div><div class="progress" id="progress">WORLD 1 · LEVEL 1 / 3</div><div class="ability" id="ability">GRASSLAND</div></div></div>
   <div class="touch" aria-label="Touch game controls"><div class="cluster" aria-label="Movement controls"><button aria-label="Move left" data-key="ArrowLeft">←</button><button aria-label="Move right" data-key="ArrowRight">→</button><button aria-label="Jump / double jump" data-key="Space">↑</button><button aria-label="Drop through platform" data-action="drop">↓</button><button aria-label="Flip gravity" data-action="gravity">Flip</button></div><div class="weapons" aria-label="Weapon selection"><button aria-label="Select Riptide Katana" data-weapon="sword">1</button><button aria-label="Select bow" data-weapon="bow">2</button><button aria-label="Select shardstaff" data-weapon="staff">3</button><button aria-label="Select Tide of the Stars chakram" data-weapon="chakram">4</button></div><div class="actions" aria-label="Combat actions"><button aria-label="Attack; sword combo is small, small, big" data-action="attack">⚔</button><button aria-label="Weapon ability" data-action="special">E</button><button aria-label="Dash" data-action="dash">Q</button><button aria-label="Shard burst" data-action="burst">R</button><button aria-label="Pause" data-action="pause">Ⅱ</button></div></div>
   <div class="overlay" id="overlay"><div class="card"><div class="eyebrow">The beacon calls</div><h1>Shardbound</h1><p id="introText">Ride wind rings, master your weapons, or follow the beacon from town into the wilds.</p><div class="keys" id="keySummary"><div class="key"><b>WASD / TOUCH</b><span>Move / jump / drop</span></div><div class="key"><b>1 / 2 / 3 / 4</b><span>Choose weapon</span></div><div class="key"><b>Tap / click</b><span>Attack</span></div><div class="key"><b>E / Q</b><span>Ability / dash</span></div></div><div class="mode-buttons"><button class="button" id="start" data-emblem="✦" type="button" onclick="return window.shardboundShowDeviceChoice(event)">Begin journey</button><button class="button mode-secondary" id="storyStart" data-emblem="✧" type="button">Story Mode</button><button class="button mode-secondary" id="endlessStart" data-emblem="∞" type="button">Endless</button><button class="button mode-secondary" id="rematchStart" data-emblem="◈" type="button">Boss Rematches</button><button class="button mode-secondary" id="practiceStart" data-emblem="◇" type="button">Practice Arena</button><button class="button mode-secondary" id="gravityStart" data-emblem="↕" type="button">Gravity Vault</button><button class="button mode-secondary" id="riftStart" data-emblem="✧" type="button">Rift Run</button><button class="button mode-secondary" id="tutorialStart" data-emblem="✶" type="button">Tutorial</button></div><button class="story-skip mode-link hidden" id="storyQuit" type="button">Return to title</button><div class="device-choice hidden" id="deviceChoice" aria-label="Choose a control mode"><button class="button" id="pcStart" type="button" onclick="return window.shardboundSelectDevice('pc',event)" onpointerdown="return window.shardboundSelectDevice('pc',event)">PC / Laptop</button><button class="button" id="mobileStart" type="button" onclick="return window.shardboundSelectDevice('mobile',event)" onpointerdown="return window.shardboundSelectDevice('mobile',event)">Mobile</button></div><p class="note" id="gameNote"></p></div></div>
   <div class="tutorial-tip hidden" id="tutorialTip"><span role="status" id="tutorialText"></span><div class="tutorial-actions"><button id="tutorialSkip" type="button">Skip drill</button><button id="tutorialDismiss" type="button">Exit tutorial</button></div></div>
@@ -353,7 +353,7 @@ function drawPainting(painting,overscan=0,focus=.5){
  return true;
 }
 const scoreEl=document.querySelector('#score'),scoreLabelEl=document.querySelector('.score small'),healthFillEl=document.querySelector('#healthFill'),healthTextEl=document.querySelector('#healthText'),progressEl=document.querySelector('#progress'),abilityEl=document.querySelector('#ability'),weaponEl=document.querySelector('#weapon');
-const W=960,H=540,campaignWidth=3000,campaignShardGoal=10;let worldW=campaignWidth;canvas.tabIndex=0;canvas.addEventListener('pointerdown',()=>canvas.focus());let scale=1,viewX=0,viewY=0,lastDraw=0,hasDrawn=false,loopStarted=false,keys={},gameState='title',last=0,camera=0,particles=[],pickupEffects=[],ambientParticles=[],ambientTimer=0,springPads=[],shake=0,victorySequence=null,mouse={x:W/2,y:H/2,active:false};
+const W=960,H=540,campaignWidth=3000,campaignShardGoal=15;let worldW=campaignWidth;canvas.tabIndex=0;canvas.addEventListener('pointerdown',()=>canvas.focus());let scale=1,viewX=0,viewY=0,lastDraw=0,hasDrawn=false,loopStarted=false,keys={},gameState='title',last=0,camera=0,particles=[],pickupEffects=[],ambientParticles=[],ambientTimer=0,springPads=[],shake=0,victorySequence=null,mouse={x:W/2,y:H/2,active:false};
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);scale=Math.min(canvas.width/W,canvas.height/H);viewX=(canvas.width-W*scale)/2;viewY=(canvas.height-H*scale)/2;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101c2d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,scale,viewX,viewY);hasDrawn=false}window.addEventListener('resize',resize);resize();
 const groundY=460,groundRunSpeed=414,airRunSpeed=430;
 const dashSpeed=780,dashDistance=172,dashDuration=.245;
@@ -461,8 +461,8 @@ const storyGuardians=[
  ['The Champion','I can still hear the first tower falling. I shut the channels to save the towns, and now I can’t open the core from this side.','Your light reached the core. Take it, knight. I’ll hold the channels open until the current settles.']
 ];
 
-function shardGoal(){return campaignShardGoal}
-function campaignGateOpen(){return !!player?.creatorMode||campaignGateScore()>=shardGoal()||campaignTrial?.status==='won'}
+function shardGoal(){return gameMode==='campaign'?campaignShardGoal:10}
+function campaignGateOpen(){return !!player?.creatorMode||campaignGateScore()>=shardGoal()}
 function arenaPortalOpen(){
  return stage==='boss'?!!boss?.portalActive:stage==='castle'&&!!castleGate&&(player.creatorMode||castleGate.active);
 }
@@ -2091,26 +2091,38 @@ const crossingBankX=4140,crossingWidth=4400;
 
 function addCampaignCrossing(){
  const spec=campaignCrossings[courseIndex()];
- const groundShards=shards.filter(shard=>shard.y>=groundY-48);
- const upperLedges=platforms.filter(pl=>pl.h===20&&!pl.moving&&!pl.fragile&&pl.y>=groundY-122&&pl.y<=groundY-60);
- // Lead players onto the elevated route through the existing course.
- for(const [i,shard] of groundShards.slice(1,4).entries()){
+ const floors=platforms.filter(pl=>pl.y===groundY);
+ const upperLedges=platforms.filter(pl=>pl.h===20&&!pl.moving&&!pl.fragile&&
+  pl.y>=groundY-115&&pl.y<=groundY-60&&floors.some(floor=>{
+   const x=pl.x+pl.w/2;
+   return floor.x+30<x&&x<floor.x+floor.w-30;
+  }));
+ const elevated=[];
+ for(const targetX of [640,1555,2470]){
   if(!upperLedges.length)break;
-  const targetX=640+i*915;
   const ledge=upperLedges.reduce((nearest,pl)=>Math.abs(pl.x-targetX)<Math.abs(nearest.x-targetX)?pl:nearest);
   upperLedges.splice(upperLedges.indexOf(ledge),1);
-  shard.x=ledge.x+ledge.w/2;
-  shard.y=ledge.y-29;
+  elevated.push({x:ledge.x+ledge.w/2,y:ledge.y-29});
  }
+ const floorCount=shards.length-elevated.length;
+ const placements=[...elevated];
+ for(let i=0;i<floorCount;i++){
+  const targetX=112+i*(campaignWidth-260)/Math.max(1,floorCount-1);
+  const nearest=floors.map(pl=>Math.max(pl.x+33,Math.min(pl.x+pl.w-33,targetX)))
+   .reduce((best,x)=>Math.abs(x-targetX)<Math.abs(best-targetX)?x:best);
+  placements.push({x:nearest,y:groundY-29});
+ }
+ shards.forEach((shard,i)=>Object.assign(shard,placements[i]));
  for(const [i,[offset,y,w,kind]] of spec.ledges.entries()){
   const x=campaignWidth+offset,moving=kind==='lift'||kind==='drift',fragile=kind==='crumble';
-  platforms.push({
+  const platform={
    x,y,w,h:24,campaignCrossing:true,moving,fragile,
    baseX:x,baseY:y,ampX:kind==='drift'?30:0,ampY:kind==='lift'?21:0,
    phase:0,phaseOffset:0,speed:1.28,crumbleDelay:.95,crumbleTimer:.95,fallV:0
-  });
-  if(!moving&&!fragile&&i>0){
-   shards.push({x:x+w/2,y:y-29,got:false,phase:i*.87});
+  };
+  platforms.push(platform);
+  if(shards.length<campaignShardGoal){
+   shards.push({x:x+w/2,y:y-29,got:false,phase:i*.87,platform});
   }
  }
  platforms.push({x:crossingBankX,y:groundY,w:crossingWidth-crossingBankX,h:100});
@@ -2160,17 +2172,13 @@ function prepareCourseChallenge(map){
  if(gameMode!=='campaign')return;
  const edge=map.ground[0][1],landing=map.ground[1][0],gap=landing-edge;
  const rings=[edge-30,edge+gap*.38,edge+gap*.81].map(x=>({x,y:363}));
- courseChallenge={foes:[...enemies],rings,next:0,dashChain:false};
+ courseChallenge={rings,next:0,dashChain:false};
 }
 function activeCourseChallenge(){
  return gameMode==='campaign'&&stage==='causeway'&&!player.creatorMode?courseChallenge:null;
 }
-function campaignCombatShards(){
- if(player?.creatorMode||stage!=='causeway'||gameMode!=='campaign')return 0;
- return Math.min(4,courseChallenge?.foes.filter(enemy=>enemy.hp<=0).length||0);
-}
 function campaignGateScore(){
- return score+campaignCombatShards()+(activeCourseChallenge()?.next===3?2:0);
+ return gameMode==='campaign'?shards.filter(shard=>shard.got).length:score;
 }
 function crossCourseWindRing(p,oldX){
  const course=activeCourseChallenge();
@@ -2187,7 +2195,7 @@ function crossCourseWindRing(p,oldX){
  burst(ring.x,ring.y,'#a7fff1',6);
  if(course.next===course.rings.length){
   p.ultimateCharge=Math.min(100,p.ultimateCharge+25);
-  particles.push({x:ring.x,y:ring.y-25,vx:0,vy:-44,life:1.2,max:1.2,color:'#b9ffdd',size:13,text:'WIND ROUTE · +2 GATE SHARDS'});
+  particles.push({x:ring.x,y:ring.y-25,vx:0,vy:-44,life:1.2,max:1.2,color:'#b9ffdd',size:13,text:'WIND ROUTE · BURST CHARGED'});
  }
 }
 function resetIncompleteWindRoute(){
@@ -2298,7 +2306,7 @@ function updateCampaignTrial(dt){
  const canStart=canStartCampaignTrial();
  trialStart.classList.toggle('hidden',!canStart);
  if(canStart){
-  const label=`${selectedDevice==='mobile'?'':'F · '}${trial.name} · Hard challenge · Shards + boon`;
+  const label=`${selectedDevice==='mobile'?'':'F · '}${trial.name} · Hard challenge · Bonus shards + boon`;
   if(trialStart.textContent!==label)trialStart.textContent=label;
  }
 
@@ -2324,8 +2332,6 @@ function updateCampaignTrial(dt){
   if(trial.next===total){
    trial.status='won';
    trial.time=3;
-   const gateShards=Math.max(0,Math.min(2,shardGoal()-score));
-   score+=gateShards;
    for(let i=0;i<2;i++){totalScore++;saveProgress(true);}
    player.ultimateCharge=Math.min(100,(player.ultimateCharge||0)+20);
    updateHud();
@@ -2500,7 +2506,7 @@ function updateHud(){
  abilityEl.textContent='PRACTICE CHECKPOINTS';
  updateWeaponHud();
  return;
- }brandEl.textContent=player.creatorMode?'CREATOR MODE':gameMode==='story'?'STORY MODE':'SHARDBOUND';scoreEl.textContent=stage==='causeway'?Math.min(campaignGateScore(),shardGoal()):score;scoreLabelEl.textContent=`／ ${shardGoal()} SHARDS`;healthFillEl.style.width=`${Math.max(0,player.hp)/player.maxHp*100}%`;healthTextEl.textContent=`${player.hp} / ${player.maxHp}`;const mode=currentMode(),step=courseIndex()+1;progressEl.textContent=stage==='boss'?(boss&&boss.portalActive?`${boss.name.toUpperCase()} · PORTAL OPEN`:`${boss?boss.name.toUpperCase():'GUARDIAN'} ${boss?boss.hp:0}/${boss?boss.maxHp:0}`):stage==='causeway'&&campaignGateOpen()?`LEVEL ${step}/15 · ${mode.name} · GATE OPEN`:`LEVEL ${step}/15 · ${mode.name} · ${Math.min(campaignGateScore(),shardGoal())}/${shardGoal()}`;abilityEl.textContent=player.creatorMode?'G CREATOR ON · WASD FLY':stage==='boss'?(boss&&boss.portalActive?'BOSS DEFEATED · ENTER THE PORTAL':'MIXED-ELEMENT BOSS · WATCH ITS WINDUP'):activeCourseChallenge()?`GATE SHARDS · LOOT ${score} · COMBAT ${campaignCombatShards()}/4 · WIND ${courseChallenge.next}/3`:mode.ability;updateWeaponHud()}
+ }brandEl.textContent=player.creatorMode?'CREATOR MODE':gameMode==='story'?'STORY MODE':'SHARDBOUND';scoreEl.textContent=stage==='causeway'?Math.min(campaignGateScore(),shardGoal()):score;scoreLabelEl.textContent=`／ ${shardGoal()} SHARDS`;healthFillEl.style.width=`${Math.max(0,player.hp)/player.maxHp*100}%`;healthTextEl.textContent=`${player.hp} / ${player.maxHp}`;const mode=currentMode(),step=courseIndex()+1;progressEl.textContent=stage==='boss'?(boss&&boss.portalActive?`${boss.name.toUpperCase()} · PORTAL OPEN`:`${boss?boss.name.toUpperCase():'GUARDIAN'} ${boss?boss.hp:0}/${boss?boss.maxHp:0}`):stage==='causeway'&&campaignGateOpen()?`LEVEL ${step}/15 · ${mode.name} · GATE OPEN`:`LEVEL ${step}/15 · ${mode.name} · ${Math.min(campaignGateScore(),shardGoal())}/${shardGoal()}`;abilityEl.textContent=player.creatorMode?'G CREATOR ON · WASD FLY':stage==='boss'?(boss&&boss.portalActive?'BOSS DEFEATED · ENTER THE PORTAL':'MIXED-ELEMENT BOSS · WATCH ITS WINDUP'):activeCourseChallenge()?`${mode.ability} · WIND ${courseChallenge.next}/3`:mode.ability;updateWeaponHud()}
 function syncCursor(){gameEl.classList.remove('cursor-hidden','aim-cursor');if(gameState!=='playing'||inStoryHub()||stage==='gravityVault')return;gameEl.classList.add(player&&player.weapon==='sword'?'cursor-hidden':'aim-cursor')}
 function startGame(){if(gameState==='playing')return;if(gameState==='paused'){resumeGame();return}if(!selectedDevice){showDeviceChoice();return}try{reset()}catch(error){console.error('Shardbound startup failed:',error);gameState='title';overlay.classList.remove('hidden');startBtn.classList.add('hidden');deviceChoice.classList.remove('hidden');gameNote.textContent='The game hit a startup error: '+(error&&error.message?error.message:'unknown error');return}gameState='playing';overlay.classList.add('hidden');syncCursor();last=performance.now()}
 function pauseGame(){
@@ -5159,6 +5165,14 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
  p.dashBuffer=Math.max(0,p.dashBuffer-dt);
  if(stage==='gravityVault'&&updateGravityVault(p,dt))return;
+ if(gameMode==='campaign'&&stage==='causeway'){
+  for(const shard of shards){
+   const pl=shard.platform;
+   if(shard.got||!pl)continue;
+   shard.x=pl.x+pl.w/2;
+   shard.y=pl.y-29;
+  }
+ }
  if(!p.creatorMode&&(p.y>H+100||(stage==='causeway'&&courseIndex()===0&&p.y+p.h>=groundY+36&&lavaGapAt(p.x+p.w/2))))recoverFromFall(p);for(const saw of saws){const cx=Math.max(p.x,Math.min(saw.x,p.x+p.w)),cy=Math.max(p.y,Math.min(saw.y,p.y+p.h));if(Math.hypot(saw.x-cx,saw.y-cy)<saw.r+2)damage(true,saw.x)}
  if(arenaPortalOpen()&&rect({x:p.x,y:p.y,w:p.w,h:p.h},arena.portal)){
   enterBossPortal();
@@ -5167,7 +5181,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  updateDownStrike(p,dt);
  if(gameState!=='playing')return;
  const swingProgress=p.swingDuration?1-p.swing/p.swingDuration:0;if(p.weapon==='sword'&&p.onGround&&p.swing>0&&p.swingDamageMultiplier>1&&!p.bigImpactDone&&swingProgress>=.82){p.bigImpactDone=true;const impactX=p.x+p.w/2+p.swingFace*48,surface=platforms.filter(pl=>impactX>=pl.x&&impactX<=pl.x+pl.w&&pl.y>=p.y+p.h-8).sort((a,b)=>a.y-b.y)[0];if(surface)groundScars.push({x:impactX,y:surface.y,life:5,maxLife:5});for(const b of barricades){if(!b.alive||Math.abs((b.x+b.w/2)-impactX)>58)continue;b.hp--;burst(b.x+b.w/2,b.y+24,'#e6c58f',10);if(b.hp<=0){b.alive=false;burst(b.x+b.w/2,b.y+24,'#ffe1a0',18)}}}if(p.weapon==='sword'&&p.swing>0&&swingProgress>=.22&&swingProgress<=.76){enemies.forEach(e=>{if(e.hp>0&&e.type!=='target'&&!p.swingHits.has(e)&&meleeWeaponHitsRect(p,{x:e.x,y:e.y,w:32,h:42})){p.swingHits.add(e);let hitDamage=enemyHitDamage(e,((player.ultimateSword?3:1)*(p.swingDamageMultiplier||1)+essenceDamage(e))*weaponFinishMultiplier('sword'),e.x+15,e.y+18,false,true,p.swingDamageMultiplier>1,'sword');if(hitDamage>0&&e.marked>0){e.marked=0;hitDamage*=3;burst(e.x+16,e.y+18,'#8bf3ff',15);for(const nearby of enemies){if(nearby===e||nearby.hp<=0||Math.hypot(nearby.x-e.x,nearby.y-e.y)>82)continue;nearby.hp=Math.max(0,nearby.hp-enemyHitDamage(nearby,Math.max(weaponFinishMultiplier('sword'),hitDamage*.5),nearby.x+16,nearby.y+20));burst(nearby.x+16,nearby.y+20,'#8bf3ff',5)}particles.push({x:e.x+16,y:e.y+8,vx:0,vy:-48,life:.7,max:.7,color:'#9bf7ff',size:12,text:'KINETIC DETONATION'})}e.hp=Math.max(0,e.hp-hitDamage);if(hitDamage>0&&p.swingDamageMultiplier>1){interruptEnemy(e,Math.sign(e.x-p.x)||p.swingFace);shake=Math.max(shake,3.2)}applyEssenceEffects(e,p.swingFace);if(e.cosmicBrand>0)detonateCosmicBrand(e);if(stage==='castle'&&e.hp<=0)updateCastleProgress();burst(e.x+15,e.y+18,player.ultimateSword?'#c99cff':'#ffd477',player.ultimateSword?14:7)}});if(boss&&boss.hp>0&&!p.swingHits.has(boss)&&meleeWeaponHitsRect(p,{x:boss.x,y:boss.y+12,w:boss.w,h:boss.h-20})){p.swingHits.add(boss);if(!boss.armor||player.ultimateSword){boss.hp=Math.max(0,boss.hp-bossHitDamage(boss.x+(p.swingFace>0?0:boss.w),boss.y+58,15*(p.swingDamageMultiplier||1)*weaponFinishMultiplier('sword'),true));applyEssenceEffects(boss,p.swingFace);burst(boss.x+(p.swingFace>0?0:boss.w),boss.y+58,player.ultimateSword?'#c99cff':'#ffd477',player.ultimateSword?14:9);updateHud();if(boss.hp<=0)advanceBossLevel()}else burst(boss.x+boss.w/2,boss.y+58,'#aebfce',6)}}
- for(const s of shards){if(!s.got&&Math.abs((p.x+p.w/2)-s.x)<25&&Math.abs((p.y+p.h/2)-(s.y+Math.sin(performance.now()/260+s.phase)*7.5))<30){s.got=true;pickupEffects.push({x:s.x,y:s.y,time:0,max:.42,color:level===2?'#a9f27f':(elementColors[currentMode().element]||'#b5fff3')});if(pickupEffects.length>12)pickupEffects.shift();score++;if(stage!=='tutorial'){totalScore++;saveProgress(true)}player.ultimateCharge=Math.min(100,(player.ultimateCharge||0)+10);if(level===2)player.hp=Math.min(player.maxHp,player.hp+1);burst(s.x,s.y,level===2?'#a9f27f':'#b5fff3',6);updateHud()}}
+ for(const s of shards){if(!s.got&&!s.platform?.falling&&Math.abs((p.x+p.w/2)-s.x)<25&&Math.abs((p.y+p.h/2)-(s.y+Math.sin(performance.now()/260+s.phase)*7.5))<30){s.got=true;pickupEffects.push({x:s.x,y:s.y,time:0,max:.42,color:level===2?'#a9f27f':(elementColors[currentMode().element]||'#b5fff3')});if(pickupEffects.length>12)pickupEffects.shift();score++;if(stage!=='tutorial'){totalScore++;saveProgress(true)}player.ultimateCharge=Math.min(100,(player.ultimateCharge||0)+10);if(level===2)player.hp=Math.min(player.maxHp,player.hp+1);burst(s.x,s.y,level===2?'#a9f27f':'#b5fff3',6);updateHud()}}
  enemies.forEach(e=>{
    if(e.hp<=0||e.type==='target'||e.practice)return;if(e.elite&&e.type!=='staff'){const floor=platforms.filter(pl=>!pl.falling&&e.x+16>pl.x&&e.x+16<pl.x+pl.w&&pl.y>=e.y+42).reduce((best,pl)=>Math.min(best,pl.y),groundY);e.y=floor-42}e.marked=Math.max(0,(e.marked||0)-dt);e.cosmicBrand=Math.max(0,(e.cosmicBrand||0)-dt);e.rooted=Math.max(0,(e.rooted||0)-dt);
    e.impactFlash=Math.max(0,(e.impactFlash||0)-dt);
@@ -6828,7 +6842,7 @@ function drawWorld(){
  }
  if(arena){drawArenaWalls();drawArenaPortal()}
  shards.forEach(shard=>{
-  if(shard.got||shard.x<camera-32||shard.x>camera+W+32)return;
+  if(shard.got||shard.platform?.falling||shard.x<camera-32||shard.x>camera+W+32)return;
   const time=performance.now()*.001;
   const y=shard.y+Math.sin(time/.26+shard.phase)*7.5;
   const color=shard.bonus?'#ffe0a0':elementColors[currentMode().element]||'#d6f5a6';
@@ -6858,7 +6872,7 @@ function drawWorld(){
  drawNearFraming(theme);
  drawProgressMap();
  // little horizon caption
- if(gameState==='playing'&&stage==='causeway'&&!campaignGateOpen()){drawHubLabel(W/2,102,`${shardGoal()} shards or a trial open the gate`)}else if(gameState==='playing'&&stage==='castle'&&castleGate&&!arenaPortalOpen()){ctx.fillStyle='#e3d6b4';ctx.font='700 12px system-ui';ctx.fillText('DEFEAT EVERY GUARD TO OPEN THE KEEP',W/2-135,36)}
+ if(gameState==='playing'&&stage==='causeway'&&!campaignGateOpen()){drawHubLabel(W/2,102,`Collect ${shardGoal()} shards to open the gate`)}else if(gameState==='playing'&&stage==='castle'&&castleGate&&!arenaPortalOpen()){ctx.fillStyle='#e3d6b4';ctx.font='700 12px system-ui';ctx.fillText('DEFEAT EVERY GUARD TO OPEN THE KEEP',W/2-135,36)}
 }
 
 function drawCombatParticles(){
