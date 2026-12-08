@@ -545,6 +545,16 @@ function renderStoryPortrait(speaker,person){
 }
 
 function drawStoryGuardianPortrait(context,key){
+ if(key==='knight'){
+  context.save();context.translate(19,84);context.scale(3,3);
+  actorPlate([[-5,23],[11,15],[24,15],[38,25],[40,39],[-7,39]],'#214777','#101927',1.3,0,0,context);
+  actorPlate([[5,18],[17,16],[28,17],[32,24],[26,36],[16,41],[7,33]],'#347574','#101927',1.3,0,0,context);
+  enamelLine(context,[[5,22],[9,25],[16,29],[24,24],[30,21]],'#dfb77a',1.3);
+  enamelInlay(context,16,26,3.9,'#9ffbd1','#1a545f');
+  drawKnightHelm(context);
+  context.restore();
+  return;
+ }
  if(key==='dawn'){
   context.save();
   const halo=context.createRadialGradient(64,65,6,64,65,60);
@@ -7096,11 +7106,31 @@ function actorPlate(points,fill,stroke,width=1.3,x=0,y=0,c=ctx){
  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
 }
 
+function drawKnightHelm(c=ctx){
+ const ink='#101927';
+ const shell=enamelGradient(c,5,0,29,19,[[0,'#ecf0d7'],[.24,'#9fcebd'],[.43,'#426b72'],[.64,'#223642'],[1,'#12272f']]);
+ const crest=enamelGradient(c,-4,-14,21,3,[[0,'#779396'],[.34,'#f5f5d9'],[.62,'#fff3be'],[1,'#9e704a']]);
+ const plate=(points,fill,edge=ink,width=1.45)=>actorPlate(points,fill,edge,width,0,0,c);
+ plate([[5,9],[6,3],[11,-2],[23,-3],[28,1],[32,8],[30,14],[24,19],[15,20],[8,16]],shell);
+ c.fillStyle=crest;c.strokeStyle=ink;c.lineWidth=1.4;
+ c.beginPath();c.moveTo(6,7);c.quadraticCurveTo(3,-2,-7,-9);
+ c.quadraticCurveTo(8,-6,13,-13);c.quadraticCurveTo(20,-22,24,-18);
+ c.quadraticCurveTo(18,-12,22,-6);c.lineTo(27,0);c.lineTo(17,-1);c.closePath();c.fill();c.stroke();
+ enamelLine(c,[[-3,-8],[8,-7],[14,-13],[21,-17]],'#fff4c6',.95);
+ plate([[9,8],[17,4],[25,3],[31,7],[26,12],[21,12],[19,16],[14,14],[11,11]],'#102432');
+ plate([[13,8],[21,5.8],[28,6.6],[25,8.5],[20,8.7],[17.4,11]],'#ffdb83',null);
+ enamelLine(c,[[15,8.1],[21,6.7],[26.5,7]],'#fff7cf',.69);
+ plate([[20,12],[26,11],[29,9],[28,13],[23,17],[17,19],[13,16]],'#588b89',ink,.75);
+ enamelLine(c,[[12,13],[15,16],[19,17],[25,14]],'#bcdfcc',.75);
+ for(const x of [19,22,25])enamelLine(c,[[x,12.5],[x-1.3,14.2]],'#182f3b',.79);
+ enamelInlay(c,8.8,9.5,1.45,'#ebd797','#526870');
+}
+
 function drawKnightMantle(x,y,flap,t){
  const stride=Math.min(1,Math.abs(player.vx)/165);
  const tail=24+stride*15+flap;
  ctx.save();ctx.translate(x+12,y+15);ctx.lineJoin='round';
- const velvet=enamelGradient(ctx,-tail,17,8,5,[[0,'#7d2f64'],[.17,'#cb596f'],[.35,'#873357'],[.53,'#62254f'],[.76,'#993f6a'],[1,'#32234c']]);
+ const velvet=enamelGradient(ctx,-tail,17,8,5,[[0,'#2540a0'],[.17,'#459bc6'],[.35,'#335e9c'],[.53,'#20295d'],[.76,'#288a91'],[1,'#17263c']]);
  ctx.fillStyle=velvet;ctx.strokeStyle='#221833';ctx.lineWidth=1.7;
  ctx.beginPath();ctx.moveTo(6,-1);ctx.bezierCurveTo(-10,-7,-13,2,-17,7);
  ctx.bezierCurveTo(-tail*.68,9,-tail*.61,14,-tail-7,17);
@@ -7111,12 +7141,12 @@ function drawKnightMantle(x,y,flap,t){
  ctx.beginPath();ctx.moveTo(3,1);ctx.bezierCurveTo(-7,-1,-14,5,-17,8);
  ctx.bezierCurveTo(-tail*.62,12,-tail*.7,15,-tail-5,17);
  ctx.moveTo(-tail+1,29);ctx.quadraticCurveTo(-tail*.56,26,-tail*.3,21);ctx.stroke();
- ctx.strokeStyle='#e990a1';ctx.lineWidth=.63;
+ ctx.strokeStyle='#85d5dd';ctx.lineWidth=.63;
  ctx.beginPath();ctx.moveTo(-1,3);ctx.quadraticCurveTo(-4,11,-tail*.68,18);
  ctx.moveTo(-3,5);ctx.quadraticCurveTo(-12,15,-tail*.7,24);ctx.stroke();
  for(let i=0;i<4;i++){
   const dx=-tail*.22-i*(tail*.13),dy=15+i*1.9;
-  enamelInlay(ctx,dx,dy+.7*Math.sin(t*3+i),i===2?1.9:1.25,'#f5c98f','#7a3458');
+  enamelInlay(ctx,dx,dy+.7*Math.sin(t*3+i),i===2?1.9:1.25,'#f5c98f','#286584');
  }
  ctx.restore();
 }
@@ -8808,22 +8838,21 @@ function drawGroundRoll(player,trail){
   Math.min(1,travelled/trail.distance):
   Math.min(1,(trail.max-trail.time)/.26);
  const body=ctx.createLinearGradient(-15,-16,15,16);
- body.addColorStop(0,'#ddd7e3');body.addColorStop(.4,'#828bb3');body.addColorStop(1,'#282447');
+ body.addColorStop(0,'#c2e0cd');body.addColorStop(.4,'#4b9490');body.addColorStop(1,'#183446');
  ctx.save();
  ctx.translate(player.x+player.w/2,player.y+player.h-17);
  ctx.scale(trail.dir,1);
  ctx.rotate(progress*Math.PI*2);
  ctx.lineJoin='round';
  const outline='#1b1936';
- ctx.fillStyle='#983d63';ctx.strokeStyle=outline;ctx.lineWidth=2;
+ ctx.fillStyle='#294c95';ctx.strokeStyle=outline;ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(9,-15);ctx.quadraticCurveTo(-12,-20,-17,-7);
  ctx.quadraticCurveTo(-23,8,-9,16);ctx.lineTo(4,13);ctx.quadraticCurveTo(-8,7,-9,-1);
  ctx.quadraticCurveTo(-7,-10,9,-15);ctx.closePath();ctx.fill();ctx.stroke();
  actorPlate([[-10,-4],[-1,-13],[9,-9],[16,0],[10,10],[-5,13],[-12,5]],body,outline,1.6);
- actorPlate([[-7,2],[2,0],[7,7],[6,13],[-2,17],[-12,14],[-13,8]],'#39375c',outline,1.5);
- actorPlate([[3,1],[10,0],[13,6],[9,13],[4,14],[5,7]],'#b29bd8',outline,1.4);
- actorPlate([[1,-11],[6,-16],[13,-15],[17,-10],[16,-4],[7,0],[2,-4]],'#b6a9c8',outline,1.35);
- actorPlate([[7,-11],[15,-11],[14,-8],[8,-7]],'#bcfff1','#363251',.8);
+ actorPlate([[-7,2],[2,0],[7,7],[6,13],[-2,17],[-12,14],[-13,8]],'#234b5b',outline,1.5);
+ actorPlate([[3,1],[10,0],[13,6],[9,13],[4,14],[5,7]],'#6ea99c',outline,1.4);
+ ctx.save();ctx.translate(1,-14);ctx.scale(.58,.58);drawKnightHelm();ctx.restore();
  ctx.strokeStyle='#edc68d';ctx.lineWidth=1.1;
  ctx.beginPath();ctx.moveTo(-10,-3);ctx.lineTo(-3,-9);ctx.lineTo(3,-9);
  ctx.moveTo(-8,12);ctx.lineTo(-4,14);ctx.lineTo(1,13);ctx.stroke();
@@ -8849,68 +8878,47 @@ function drawPlayer(){
 
  const capeFlap=Math.sin(animTime*12.5)*runBlend*5.8+(p.onGround?0:Math.sin(animTime*5.5)*3.1)+(p.dropAnim>0?dropPose*12.5:0);
  drawKnightMantle(x,y,capeFlap,animTime);
- const ink='#16192d';
- const rim='#ffe8ad';
- const helm=enamelGradient(ctx,6,-8,27,21,[[0,'#6f6092'],[.22,'#ece8e5'],[.35,'#b9bed7'],[.49,'#6f739b'],[.63,'#b0a7c9'],[1,'#34354f']]);
- const steel=enamelGradient(ctx,6,15,26,47,[[0,'#decbe2'],[.22,'#8f92b6'],[.4,'#43496c'],[.62,'#8793b0'],[.77,'#595177'],[1,'#24233d']]);
- const gilding=enamelGradient(ctx,8,10,26,38,[[0,'#8a523c'],[.24,'#ffe2a3'],[.37,'#c38d5d'],[.56,'#f3dfb6'],[.77,'#976548'],[1,'#6c4059']]);
- const amethyst=enamelGradient(ctx,-4,9,36,25,[[0,'#654272'],[.14,'#d1b9e3'],[.31,'#9a73b0'],[.49,'#544272'],[.66,'#c7a4d9'],[.84,'#77619a'],[1,'#473353']]);
+ const ink='#101927',gold='#e5b978',edge='#e9f1d7';
+ const enamel=enamelGradient(ctx,3,14,31,43,[[0,'#b9e0cb'],[.27,'#4c9f98'],[.42,'#245c62'],[.58,'#173a4d'],[.76,'#427277'],[1,'#182633']]);
+ const brass=enamelGradient(ctx,7,10,27,35,[[0,'#fff1ba'],[.24,'#e3bb77'],[.54,'#7e514b'],[.76,'#c08959'],[1,'#51404b']]);
  ctx.save();ctx.translate(x,y);
-
  for(let leg=0;leg<2;leg++){
-  const phase=(p.gaitPhase||0)+leg*Math.PI,step=p.onGround?Math.sin(phase)*runBlend:0;
+  const phase=(p.gaitPhase||0)+leg*Math.PI;
+  const step=p.onGround?Math.sin(phase)*runBlend:0;
   const tuck=p.onGround?0:p.dropAnim>0?-5*dropPose:(p.vy<0?2:-2);
   ctx.save();ctx.translate(leg?22:9,34);ctx.rotate(step*.27+tuck*.012);
-  actorPlate([[-4,-3],[3,-3],[4,3],[3,5+tuck],[7,8+tuck],[9,11+tuck],[5,13+tuck],[-6,13+tuck],[-6,9+tuck],[-4,6]],steel,ink,1.2);
-  actorPlate([[-3,-1],[2,-2],[3,3],[-.5,7],[-3,5]],amethyst,ink,.7);
-  actorPlate([[-5,9+tuck],[0,8+tuck],[5,9+tuck],[7,11+tuck],[0,11.7+tuck],[-5,11.5+tuck]],gilding);
-  enamelLine(ctx,[[-3,-.5],[-1,-1],[1,1],[.7,4]],'#f1dffb',.65);
+  actorPlate([[-5,-3],[4,-3],[4,5+tuck],[9,10+tuck],[9,13+tuck],[-6,13+tuck],[-6,8+tuck],[-3,4]],leg?'#315e68':enamel,ink,1.35);
+  actorPlate([[-3,0],[3,-2],[3,3],[-1,7+tuck],[-4,5]],'#89b8a7',ink,.65);
+  actorPlate([[-6,10+tuck],[0,8+tuck],[6,9+tuck],[9,11+tuck],[6,12+tuck],[-6,12+tuck]],brass);
+  enamelLine(ctx,[[-2,0],[0,0],[1,3]],edge,.7);
   ctx.restore();
  }
- ctx.fillStyle=steel;ctx.strokeStyle=ink;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(4,18);ctx.quadraticCurveTo(11,13,16,14);ctx.quadraticCurveTo(23,13,28,18);
- ctx.quadraticCurveTo(27,31,21,35);ctx.lineTo(16,40);ctx.lineTo(10,36);ctx.quadraticCurveTo(5,30,4,18);ctx.closePath();ctx.fill();ctx.stroke();
- actorPlate([[6,29],[14,29],[16,34],[22,31],[25,28],[24,32],[16,38],[10,33]],gilding,ink,.9);
- actorPlate([[10,36],[16,38],[21,34],[19,43],[16,47],[13,43]],'#62517d',ink,1);
- enamelLine(ctx,[[11.5,39],[15.5,44],[19.5,39]],'#f7cb8c',.75);
+ actorPlate([[5,17],[13,14],[23,15],[28,19],[26,30],[22,37],[16,43],[10,40],[5,31]],enamel,ink,1.7);
+ actorPlate([[6,27],[13,31],[17,30],[22,27],[26,25],[25,31],[17,38],[10,34]],brass,ink,1);
+ actorPlate([[10,36],[15,39],[20,36],[20,43],[16,48],[12,44]],'#203b62',ink,1);
+ enamelLine(ctx,[[12,40],[16,44],[19,40]],gold,.9);
  for(const side of [-1,1]){
   ctx.save();ctx.translate(16,0);ctx.scale(side,1);
-  ctx.strokeStyle='#ede1d3';ctx.lineWidth=.9;
-  ctx.beginPath();ctx.moveTo(1.6,17.5);ctx.bezierCurveTo(5,16,9,20,8,24);
-  ctx.quadraticCurveTo(6,28,3.7,28.5);ctx.moveTo(6.1,18.7);ctx.quadraticCurveTo(10,20,10.4,22.4);ctx.stroke();
-  enamelInlay(ctx,8,28.5,1.3,'#eac490','#422e60');
+  actorPlate([[1,17],[6,16],[11,19],[9,25],[4,29],[2,26]],'#367571',ink,.8);
+  enamelLine(ctx,[[3,18],[8,19],[9,21],[6,25]],edge,.85);
+  enamelInlay(ctx,9,27,1.25,'#fce4a6','#5b6063');
   ctx.restore();
  }
- const coreColor=p.essences.length?['#ffa271','#a1df86','#89eaff','#e4f4f3','#d9b2ff'][Math.min(4,p.essences.length-1)]:'#81f9f1';
- const heart=ctx.createRadialGradient(16,22,0,16,23,7.4);
- heart.addColorStop(0,'#fffae6');heart.addColorStop(.36,coreColor);heart.addColorStop(1,'#3a578e');
- actorPlate([[16,15],[22,20],[22,26],[16,33],[10,26],[10,20]],gilding,ink,1);
- actorPlate([[16,17],[20,21],[20,25],[16,30],[12,25],[12,21]],heart,ink,.65);
- enamelInlay(ctx,16,23,2.15,'#e8ffff',coreColor);
- for(const [origin,scale] of [[6.7,.88],[27.8,-1.07]]){
-  ctx.save();ctx.translate(origin,15);ctx.scale(scale,1);
-  actorPlate([[-1,-8],[4,-5],[7,0],[5,7],[-2,10],[-9,5],[-11,-.5],[-7,-5],[-3,-4]],amethyst,ink,1.5);
-  actorPlate([[-10,0],[-6,-4],[-3,-3],[-1,-7],[3,-4],[5,-1],[-1,-2],[-4,2]],'#dfcaed');
-  actorPlate([[-10,1],[-5,4],[-2,6],[4,3],[5,5],[-2,9],[-8,5]],gilding,ink,.75);
-  enamelLine(ctx,[[-8,-.2],[-4,1.4],[-1,3.3],[2,2.1]],'#fbe5ef',.68);
-  enamelInlay(ctx,-3.8,3.1,1.25,'#faf0db','#7a5291');
+ const coreColor=p.essences.length?['#ffa271','#a1df86','#89eaff','#e4f4f3','#d9b2ff'][Math.min(4,p.essences.length-1)]:'#a1ffdd';
+ actorPlate([[16,14],[24,22],[20,29],[16,33],[11,28],[8,22]],brass,ink,1.1);
+ actorPlate([[16,16],[20,21],[23,22],[19,24],[16,30],[13,24],[10,22],[13,21]],coreColor,ink,.8);
+ enamelInlay(ctx,16,22,2.3,'#f1ffed','#3d786b');
+ for(const [origin,scale] of [[6,.87],[28,-1]]){
+  ctx.save();ctx.translate(origin,17);ctx.scale(scale,1);
+  actorPlate([[1,-7],[8,-3],[8,3],[3,8],[-5,9],[-10,3],[-12,-4],[-7,-3],[-3,-8]],enamel,ink,1.5);
+  actorPlate([[-11,-3],[-7,-2],[-3,-7],[1,-6],[6,-3],[2,-1],[-4,-2],[-7,1]],brass,ink,.75);
+  actorPlate([[-8,3],[-3,2],[2,3],[6,1],[4,5],[-1,8],[-6,6]],'#73a79a',ink,.65);
+  enamelLine(ctx,[[-7,3],[-3,3],[1,5],[4,3]],edge,.76);
   ctx.restore();
  }
- actorPlate([[24,21],[29,21],[32,25],[29,31],[23,30],[21,26]],steel,ink,1.2);
- actorPlate([[23,25],[31,23],[31,26],[24,29]],gilding,ink,.8);
-
- // The points of the crown are a pale silhouette above the dark eye slit.
- ctx.fillStyle=helm;ctx.strokeStyle=ink;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(4,9);
- ctx.bezierCurveTo(3,4,10,-1,16,-2);ctx.quadraticCurveTo(24,-1,29,6);ctx.lineTo(29.2,12);
- ctx.quadraticCurveTo(26,19,19,20);ctx.lineTo(10,18.5);ctx.quadraticCurveTo(5,16,4,9);ctx.closePath();ctx.fill();ctx.stroke();
- actorPlate([[5,5],[7.5,-2],[6.5,-9],[12,-4.2],[14,-7],[17,-13.5],[21,-5.5],[28,-9.5],[26,-2],[29,3.5],[23,1.6],[16,-.5],[10,1]],amethyst,ink,1.25);
- actorPlate([[7.5,-8],[9.5,-2],[8.4,2],[11,-1.5],[17,-12],[19,-4],[17,-4],[14,-.3],[17,0],[24,-2],[27,-7.5],[26,-2.5],[23,1],[15,1],[8,3]],gilding);
- actorPlate([[6,8],[11,5.6],[17,4.7],[23.5,5.3],[28,8],[24,8.7],[18,7.5],[12,7.5],[8,9]],gilding,ink,.64);
- actorPlate([[6,9],[12,8.8],[17,8.4],[26,8.8],[28.5,10],[25.5,14],[22,14.2],[17,13.4],[10,14],[7,12.5]],'#102432',ink,.85);
- actorPlate([[11,10.25],[17,9.89],[25.2,10.1],[24.6,11.8],[20,12],[17,11.3],[13,12.2]],'#9ffff5');
- enamelLine(ctx,[[13,10.7],[17,10.4],[23,10.55]],'#effffd',.58);
- enamelLine(ctx,[[7.5,14.2],[11,16.5],[16,17.6],[22.5,16.9],[26,14.2]],rim,.8);
- enamelLine(ctx,[[11.6,16],[12.7,17],[14.4,17.4]],'#343853',.65);
- enamelInlay(ctx,17,2.9,1.75,'#f5d78f','#644365');
+ actorPlate([[25,20],[30,20],[33,25],[30,31],[24,30],[21,26]],enamel,ink,1.2);
+ actorPlate([[24,25],[31,23],[31,26],[24,29]],brass,ink,.8);
+ drawKnightHelm();
  ctx.restore();
  // A brief pale crescent makes each blade swing easy to read without a heavy glow.
  if(p.weapon==='sword'&&p.swing>0){const progress=1-p.swing/p.swingDuration,essenceColors={fire:'#ffae72',grass:'#c9ee91',frost:'#c1f5ff',steel:'#edf4f5',physics:'#dfc8ff'},slashColor=p.essences.length?essenceColors[['fire','grass','frost','steel','physics'][p.essences.length-1]]:'#9e6cff',fade=Math.sin(Math.PI*Math.max(0,Math.min(1,(progress-.12)/.72)));if(progress>.16&&progress<.86&&fade>.01){const angle=-.72+swordSwingOffset(p.swing,p.swingDuration),trailEnd=Math.min(.76,angle+.78),slashRadius=p.swingDamageMultiplier>1?78:65;ctx.save();ctx.translate(x+25,y+25);for(const side of [1,-1]){ctx.save();ctx.scale(side,side);const mid=(angle+trailEnd)*.5,outerA={x:Math.cos(angle)*54,y:Math.sin(angle)*54},outerB={x:Math.cos(trailEnd)*slashRadius,y:Math.sin(trailEnd)*slashRadius},innerB={x:Math.cos(trailEnd-.18)*48,y:Math.sin(trailEnd-.18)*48},innerA={x:Math.cos(angle+.16)*42,y:Math.sin(angle+.16)*42};ctx.globalAlpha=(side===1?.39:.29)*fade;ctx.fillStyle=slashColor;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.quadraticCurveTo(Math.cos(trailEnd-.05)*58,Math.sin(trailEnd-.05)*58,innerB.x,innerB.y);ctx.quadraticCurveTo(Math.cos(mid)*52,Math.sin(mid)*52,innerA.x,innerA.y);ctx.quadraticCurveTo(Math.cos(angle-.04)*50,Math.sin(angle-.04)*50,outerA.x,outerA.y);ctx.closePath();ctx.fill();ctx.globalAlpha=.78*fade;ctx.strokeStyle='#d5f5ff';ctx.lineCap='round';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.stroke();ctx.restore()}ctx.restore()}}
