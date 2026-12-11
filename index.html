@@ -284,7 +284,7 @@
   <img id="townPainting" class="title-painting" alt="" aria-hidden="true" src="shardbound-beacon-town-painting.jpg">
   <div class="hud"><div><div class="brand">Shardbound</div><div class="score"><span id="score">0</span> <small>／ 15 SHARDS</small></div><div class="weapon" id="weapon">SWORD [1]</div></div><div class="right-hud"><div class="health"><div class="health-track"><div class="health-fill" id="healthFill"></div></div><span id="healthText">20 / 20</span></div><div class="progress" id="progress">WORLD 1 · LEVEL 1 / 3</div><div class="ability" id="ability">GRASSLAND</div></div></div>
   <div class="touch" aria-label="Touch game controls"><div class="cluster" aria-label="Movement controls"><button aria-label="Move left" data-key="ArrowLeft">←</button><button aria-label="Move right" data-key="ArrowRight">→</button><button aria-label="Jump / double jump" data-key="Space">↑</button><button aria-label="Drop through platform" data-action="drop">↓</button><button aria-label="Flip gravity" data-action="gravity">Flip</button></div><div class="weapons" aria-label="Weapon selection"><button aria-label="Select Riptide Katana" data-weapon="sword">1</button><button aria-label="Select bow" data-weapon="bow">2</button><button aria-label="Select shardstaff" data-weapon="staff">3</button><button aria-label="Select Tide of the Stars chakram" data-weapon="chakram">4</button></div><div class="actions" aria-label="Combat actions"><button aria-label="Attack; sword combo is small, small, big" data-action="attack">⚔</button><button aria-label="Weapon ability" data-action="special">E</button><button aria-label="Dash" data-action="dash">Q</button><button aria-label="Shard burst" data-action="burst">R</button><button aria-label="Pause" data-action="pause">Ⅱ</button></div></div>
-  <div class="overlay" id="overlay"><div class="card"><div class="eyebrow">The beacon calls</div><h1>Shardbound</h1><p id="introText">Ride wind rings, master your weapons, or follow the beacon from town into the wilds.</p><div class="keys" id="keySummary"><div class="key"><b>WASD / TOUCH</b><span>Move / jump / drop</span></div><div class="key"><b>1 / 2 / 3 / 4</b><span>Choose weapon</span></div><div class="key"><b>Tap / click</b><span>Attack</span></div><div class="key"><b>E / Q</b><span>Ability / dash</span></div></div><div class="mode-buttons"><button class="button" id="start" data-emblem="✦" type="button" onclick="return window.shardboundShowDeviceChoice(event)">Begin journey</button><button class="button mode-secondary" id="storyStart" data-emblem="✧" type="button">Story Mode</button><button class="button mode-secondary" id="endlessStart" data-emblem="∞" type="button">Endless</button><button class="button mode-secondary" id="rematchStart" data-emblem="◈" type="button">Boss Rematches</button><button class="button mode-secondary" id="practiceStart" data-emblem="◇" type="button">Practice Arena</button><button class="button mode-secondary" id="gravityStart" data-emblem="↕" type="button">Gravity Vault</button><button class="button mode-secondary" id="campaignReplayStart" data-emblem="◈" type="button">Campaign replay</button><button class="button mode-secondary" id="riftStart" data-emblem="✧" type="button">Rift Run</button><button class="button mode-secondary" id="tutorialStart" data-emblem="✶" type="button">Tutorial</button></div><button class="story-skip mode-link hidden" id="storyQuit" type="button">Return to title</button><div class="device-choice hidden" id="deviceChoice" aria-label="Choose a control mode"><button class="button" id="pcStart" type="button" onclick="return window.shardboundSelectDevice('pc',event)" onpointerdown="return window.shardboundSelectDevice('pc',event)">PC / Laptop</button><button class="button" id="mobileStart" type="button" onclick="return window.shardboundSelectDevice('mobile',event)" onpointerdown="return window.shardboundSelectDevice('mobile',event)">Mobile</button></div><p class="note" id="gameNote"></p></div></div>
+  <div class="overlay" id="overlay"><div class="card"><div class="eyebrow">The beacon calls</div><h1>Shardbound</h1><p id="introText">Ride wind rings, master your weapons, or follow the beacon from town into the wilds.</p><div class="keys" id="keySummary"><div class="key"><b>WASD / TOUCH</b><span>Move / jump / drop</span></div><div class="key"><b>1 / 2 / 3 / 4</b><span>Choose weapon</span></div><div class="key"><b>Tap / click</b><span>Attack</span></div><div class="key"><b>E / Q</b><span>Ability / dash</span></div></div><div class="mode-buttons"><button class="button" id="start" data-emblem="✦" type="button" onclick="return window.shardboundShowDeviceChoice(event)">Begin journey</button><button class="button mode-secondary" id="storyStart" data-emblem="✧" type="button">Story Mode</button><button class="button mode-secondary" id="endlessStart" data-emblem="∞" type="button">Endless</button><button class="button mode-secondary" id="rematchStart" data-emblem="◈" type="button">Boss Rematches</button><button class="button mode-secondary" id="practiceStart" data-emblem="◇" type="button">Practice Arena</button><button class="button mode-secondary" id="gravityStart" data-emblem="↕" type="button">Gravity Vault</button><button class="button mode-secondary" id="campaignReplayStart" data-emblem="◈" type="button">Campaign map</button><button class="button mode-secondary" id="riftStart" data-emblem="✧" type="button">Rift Run</button><button class="button mode-secondary" id="tutorialStart" data-emblem="✶" type="button">Tutorial</button></div><button class="story-skip mode-link hidden" id="storyQuit" type="button">Return to title</button><div class="device-choice hidden" id="deviceChoice" aria-label="Choose a control mode"><button class="button" id="pcStart" type="button" onclick="return window.shardboundSelectDevice('pc',event)" onpointerdown="return window.shardboundSelectDevice('pc',event)">PC / Laptop</button><button class="button" id="mobileStart" type="button" onclick="return window.shardboundSelectDevice('mobile',event)" onpointerdown="return window.shardboundSelectDevice('mobile',event)">Mobile</button></div><p class="note" id="gameNote"></p></div></div>
   <div class="tutorial-tip hidden" id="tutorialTip"><span role="status" id="tutorialText"></span><div class="tutorial-actions"><button id="tutorialSkip" type="button">Skip drill</button><button id="tutorialDismiss" type="button">Exit tutorial</button></div></div>
   <button type="button" class="button story-action hidden" id="storyAction"></button>
   <button type="button" class="button story-action hidden" id="campaignTrialStart"></button>
@@ -2115,13 +2115,177 @@ const campaignLore=[
  ['The Last Landing','The beacon was made with pieces of every realm, so everyone who found its light would see a little of home.']
 ];
 let requestedCampaignReplay=null,campaignReplay=null;
+const campaignCheckpointKey='shardboundCampaignCheckpoint';
+let campaignCheckpoint=readArcadeData(campaignCheckpointKey);
+let requestedCampaignContinue=false;
+
+function savedCampaignCheckpoint(){
+ const save=campaignCheckpoint;
+ return Number.isInteger(save.index)&&save.index>=0&&save.index<worldModes.length&&
+  Number.isFinite(save.x)&&Array.isArray(save.shards)&&save.knight?save:null;
+}
+
+function storeCampaignCheckpoint(){
+ if(gameMode!=='campaign'||stage!=='causeway'||campaignReplay!==null||!campaignRoute||
+  player.creatorMode||campaignRoute.usedCreator)return;
+ const {checkpoint,canal,returnOpen,time,tookDamage,usedLift,puzzles,shortcuts}=campaignRoute;
+ const knight={};
+ for(const key of ['hp','maxHp','speedBonus','cooldownBonus','weapon','essences','swordParts','ultimateCharge','ultimateSword']){
+  knight[key]=player[key];
+ }
+ campaignCheckpoint={index:courseIndex(),x:checkpoint??80,shards:shards.map(s=>s.got),totalScore,knight,
+  canalDrained:Boolean(canal?.drained),puzzles:puzzles.map(p=>p.open),shortcuts:shortcuts.map(p=>p.open),
+  returnOpen,time,tookDamage,usedLift};
+ saveArcadeData(campaignCheckpointKey,campaignCheckpoint);
+}
+
+function resumeSavedCampaign(save){
+ world=Math.floor(save.index/3)+1;level=save.index%3+1;
+ loadCourse(level);
+ shards.forEach((shard,i)=>{shard.got=save.shards[i]===true});
+ score=shards.filter(s=>s.got).length;
+ totalScore=Math.max(score,Number(save.totalScore)||0);
+ const route=campaignRoute;
+ Object.assign(route,{checkpoint:save.x>80?safeCourseX(save.x):null,returnOpen:!!save.returnOpen,
+  time:Math.max(0,Number(save.time)||0),tookDamage:!!save.tookDamage,usedLift:!!save.usedLift,resumed:true});
+ for(const [i,puzzle] of route.puzzles.entries())if(save.puzzles?.[i]){puzzle.open=true;platforms.push(puzzle.bridge)}
+ for(const [i,ladder] of route.shortcuts.entries())if(save.shortcuts?.[i])dropCampaignLadder(ladder);
+ if(route.canal&&save.canalDrained){route.canal.drained=true;updateCampaignCanal(route.canal,1)}
+ moveCampaignPlayer(safeCourseX(save.x,25));
+ const knight=save.knight;
+ player.maxHp=Math.max(1,Math.min(30,Number(knight.maxHp)||20));
+ player.hp=Math.max(1,Math.min(player.maxHp,Number(knight.hp)||player.maxHp));
+ player.speedBonus=Math.max(1,Math.min(2,Number(knight.speedBonus)||1));
+ player.cooldownBonus=Math.max(0,Math.min(2,Number(knight.cooldownBonus)||0));
+ if(['sword','bow','staff','chakram'].includes(knight.weapon))player.weapon=knight.weapon;
+ if(Array.isArray(knight.essences))player.essences=knight.essences.slice(0,5);
+ if(Array.isArray(knight.swordParts))player.swordParts=knight.swordParts.slice(0,5);
+ player.ultimateCharge=Math.max(0,Math.min(100,Number(knight.ultimateCharge)||0));
+ player.ultimateSword=knight.ultimateSword===true;
+ player.weaponEquipTimer=0;
+ updateHud();
+}
+
+function campaignContinueOption(){
+ const save=savedCampaignCheckpoint();
+ if(!save)return null;
+ return {label:'Continue Campaign',detail:worldModes[save.index].name+' · '+save.shards.filter(Boolean).length+'/15 shards saved',action:()=>{
+  requestedCampaignContinue=true;
+  requestedCampaignReplay=null;
+  requestedMode='campaign';
+  storyScene.classList.add('hidden');
+  gameState='title';
+  window.shardboundShowDeviceChoice();
+ }};
+}
+
+function dropCampaignLadder(ladder){
+ if(ladder.open)return;
+ ladder.open=true;
+ for(const offset of [39,78])platforms.push({x:ladder.x-14,y:ladder.y+offset,w:72,h:14,campaignBranch:true,shortcut:true});
+}
+
+function makeCampaignCanal(banks){
+ const left=banks[1].x+banks[1].w,right=banks[2].x,w=right-left;
+ const ferry={x:left+w*.37,y:417,w:w*.36,h:19,canalFerry:true};
+ const stones=[{x:left+12,y:447,w:53,h:15},{x:right-68,y:449,w:58,h:15}];
+ const zone={x:left,y:416,w,h:H-416};
+ platforms.push(...stones,ferry);
+ waterZones.push(zone);
+ return {lever:left-45,ferry,zone,drained:false,fill:1};
+}
+
+function updateCampaignCanal(canal,dt){
+ const change=Math.min(1,dt*1.45);
+ canal.fill=Math.max(0,Math.min(1,canal.fill+(canal.drained?-change:change)));
+ canal.zone.y=H-(H-416)*canal.fill;
+ canal.zone.h=H-canal.zone.y;
+ const pl=canal.ferry,oldY=pl.y;
+ pl.y=347+70*canal.fill;
+ if(player.onGround&&Math.abs(player.y+player.h-oldY)<4&&player.x+player.w>pl.x&&player.x<pl.x+pl.w){
+  player.y+=pl.y-oldY;
+ }
+}
+
+function campaignCanalAction(){
+ const canal=campaignRoute.canal;
+ if(!canal||!player.onGround||Math.abs(player.y+player.h-groundY)>5||Math.abs(player.x+player.w/2-canal.lever)>46)return null;
+ return {label:canal.drained?'Refill the canal':'Drain the canal',action:()=>{
+  canal.drained=!canal.drained;
+  burst(canal.lever,groundY-32,'#a1e8cf',9);
+  if(campaignRoute.checkpoint!=null)storeCampaignCheckpoint();
+ }};
+}
+
+function drawCampaignCanal(canal){
+ const {lever,zone,ferry,drained}=canal;
+ if(zone.x+zone.w<camera-100||zone.x>camera+W+100)return;
+ const color=drained?'#a3fbe0':'#dbc08c';
+ actorPlate([[lever-9,groundY],[lever-7,groundY-38],[lever+7,groundY-38],[lever+9,groundY]],'#223750','#0e2130');
+ enamelLine(ctx,[[lever,groundY-26],[lever+(drained?-12:12),groundY-47]],color,3);
+ drawPrism(lever+(drained?-12:12),groundY-48,5,5,color,'#4b4660');
+ drawHubLabel(lever,groundY-67,'Briarwild sluice');
+ enamelLine(ctx,[[ferry.x,ferry.y+4],[ferry.x+ferry.w,ferry.y+4]],'#a4edc3',2);
+}
+
+function prepareCampaignTeamwork(route,archer,swordsman){
+ if(archer&&swordsman){
+  const guard=route.branches[0].bank;
+  // The shield patrol stays below the archer's platform.
+  swordsman.x=guard.x+guard.w*.55;
+  swordsman.min=guard.x+25;swordsman.max=guard.x+guard.w-38;
+  swordsman.campaignShield=true;
+  archer.campaignCover=swordsman;
+ }
+ const beast=enemies.find(e=>e.kind==='beast'&&e.x>1000);
+ const staff=enemies.filter(e=>e.type==='staff'&&!e.elite).sort((a,b)=>Math.abs(a.x-(beast?.x||0))-Math.abs(b.x-(beast?.x||0)))[0];
+ if(beast&&staff){
+  staff.campaignScout=beast;
+  staff.min=beast.min;staff.max=beast.max;
+  staff.x=Math.max(staff.min,Math.min(staff.max,beast.x+78));
+ }
+}
+
+function updateCampaignTeams(p){
+ for(const enemy of enemies){
+  if(enemy.hp<=0||enemy.telegraphArmed||Math.abs(enemy.x-p.x)>525)continue;
+  const guard=enemy.campaignCover;
+  if(guard?.hp>0&&guard.swing>guard.swingDuration*.5)enemy.t=Math.min(enemy.t,.13);
+  const scout=enemy.campaignScout;
+  if(scout?.hp>0&&(scout.windup>0||scout.pounce>0))enemy.t=Math.min(enemy.t,.21);
+ }
+}
+
+function prepareCampaignFinale(route){
+ const shelves=platforms.filter(pl=>pl.campaignCrossing),lift=shelves[1],spring=shelves[4];
+ Object.assign(lift,{moving:true,ampX:0,ampY:28,phase:0,phaseOffset:0,speed:1.55});
+ route.kind='lightning';
+ route.landing=shelves[3];
+ springPads.push({x:spring.x+spring.w-13,y:spring.y,cooldown:0,campaignPad:true,platform:spring,offset:spring.w-13});
+ route.finaleSigns=[[lift,'Ironfall lift'],[route.landing,'Tempest lightning'],[spring,'Briarwild spring']];
+}
+
+function drawFinalShardCompass(){
+ if(gameMode!=='campaign'||gameState!=='playing'||stage!=='causeway'||player.creatorMode||
+  campaignGateScore()!==campaignShardGoal-1)return;
+ const shard=campaignMissingShard();
+ if(!shard)return;
+ const x=player.x+player.w/2-camera,y=Math.max(88,Math.min(H-118,player.y-37));
+ const targetY=shard.platform?.falling?shard.platform.baseY-29:shard.y;
+ const angle=Math.atan2(targetY-player.y-player.h/2,shard.x-player.x-player.w/2);
+ const time=performance.now()*.004;
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=.72+.24*Math.sin(time);ctx.rotate(angle);
+ actorPlate([[-12,-5],[2,-5],[2,-10],[15,0],[2,10],[2,5],[-12,5]],'#a9fce6','#142d40',2);
+ ctx.restore();
+}
+
 const campaignGhostInterval=.16;
 const campaignGhostLimit=1250;
 let ironfallGauntlet=null;
 
 function trackCampaignGhost(route,p){
  const frames=route.ghost;
- if(frames.length>=campaignGhostLimit||route.time<route.nextGhostFrame)return;
+ if(route.resumed||frames.length>=campaignGhostLimit||route.time<route.nextGhostFrame)return;
  frames.push([Math.round(p.x),Math.round(p.y),p.face,p.onGround?1:0]);
  route.nextGhostFrame=frames.length*campaignGhostInterval;
 }
@@ -2149,8 +2313,8 @@ function campaignShortcutAction(){
   const {x,y,open}=ladder;
   if(open||Math.abs(player.x+player.w/2-x)>40||Math.abs(player.y+player.h-y)>8)continue;
   return {label:'Drop shortcut ladder',action:()=>{
-   ladder.open=true;
-   for(const offset of [39,78])platforms.push({x:x-14,y:y+offset,w:72,h:14,campaignBranch:true,shortcut:true});
+   dropCampaignLadder(ladder);
+   if(campaignRoute.checkpoint!=null)storeCampaignCheckpoint();
    burst(x,y+2,'#b6f7dd',8);
   }};
  }
@@ -2381,6 +2545,7 @@ function recordCampaignClear(){
 function openCampaignReplay(){
  const options=worldModes.map((mode,index)=>{
   const record=campaignRecords[index];
+  const guardian=index%3===2?(campaignRecords.guardians?.[(index+1)/3]?' · Guardian beaten':' · Guardian ahead'):'';
   const unlocked=record?.cleared||(saveStats.furthestCourse||0)>index+1;
   const medals=record?.medals||[];
   const detail=unlocked?
@@ -2388,7 +2553,8 @@ function openCampaignReplay(){
    ['Speed','No damage','No lift'].map((label,i)=>label+(medals[i]?' ✓':'')).join(' · ')+' · Target '+campaignMedalTarget(index)+'s'+
    (record?.ghost?' · Ghost '+record.ghostTime.toFixed(1)+'s':'')+(record?.gauntlet?.clean?' · Gauntlet medal':''):
    'Clear this course in the Campaign to unlock it.';
-  return {label:(index+1)+' · '+mode.name,detail,enabled:unlocked,action:()=>{
+  return {label:(index+1)+' · '+mode.name,detail:detail+guardian,enabled:unlocked,action:()=>{
+   requestedCampaignContinue=false;
    requestedCampaignReplay=index;
    requestedMode='campaign';
    storyScene.classList.add('hidden');
@@ -2396,10 +2562,12 @@ function openCampaignReplay(){
    window.shardboundShowDeviceChoice();
   }};
  });
+ const resume=campaignContinueOption();
+ if(resume)options.unshift(resume);
  for(const [i,[title,lore]] of campaignLore.entries()){
   if(campaignRecords[i*3+2]?.lore)options.push({label:'Inscription · '+title,detail:'Read the inscription',action:()=>showStoryScene('Hidden shrine',title,[['Inscription',lore]],openCampaignReplay)});
  }
- showRematchPanel('Campaign replay','Replay a cleared course against your fastest recorded run. Beat the time target, take no damage, and skip the return lift to earn medals.',options);
+ showRematchPanel('Campaign map','Resume at your saved checkpoint or replay a cleared course. Beat the time target, take no damage, and skip the return lift to earn medals.',options);
  storyChapter.textContent='Campaign records';
 }
 
@@ -2657,6 +2825,9 @@ function prepareCampaignTraversal(){
  }
  if(kind==='ice')platforms.filter(pl=>pl.campaignCrossing).slice(0,4).forEach(pl=>{pl.campaignIce=true});
  prepareCampaignDynamics(campaignRoute);
+ campaignRoute.canal=courseIndex()===1?makeCampaignCanal(banks):null;
+ prepareCampaignTeamwork(campaignRoute,archer,swordsman);
+ if(courseIndex()===14)prepareCampaignFinale(campaignRoute);
 }
 
 function campaignShardSection(x){
@@ -2671,7 +2842,7 @@ function campaignCourseAction(){
  if(rematch?.drill)return {label:'Restart drill',action:()=>startGuardianDrill(rematch.id,rematch.name,rematch.drill.type)};
  if(stage==='campaignGauntlet'&&ironfallGauntlet)return {label:'Leave gauntlet',action:()=>leaveIronfallGauntlet()};
  if(gameMode!=='campaign'||stage!=='causeway'||!campaignRoute||player.creatorMode)return null;
- const action=campaignLoreAction()||campaignShortcutAction();
+ const action=campaignLoreAction()||campaignCanalAction()||campaignShortcutAction();
  if(action)return action;
  const {returnOpen}=campaignRoute,missing=campaignMissingShard();
  if(!returnOpen)return null;
@@ -2737,6 +2908,7 @@ function updateCampaignTraversal(p,dt){
  for(const x of route.posts){
   if((route.checkpoint??-1)>=x||!p.onGround||Math.abs(p.y+p.h-groundY)>3||Math.abs(cx-x)>34)continue;
   route.checkpoint=x;
+  storeCampaignCheckpoint();
   burst(x,groundY-29,'#b8ffdf',10);
   particles.push({x,y:groundY-52,vx:0,vy:-30,life:.9,max:.9,color:'#c9ffe2',size:13,text:'CHECKPOINT'});
  }
@@ -2758,6 +2930,10 @@ function drawCampaignRoute(){
  drawCampaignDynamics(route);
  drawCampaignShortcuts(route);
  drawCampaignGhost(route);
+ if(route.canal)drawCampaignCanal(route.canal);
+ for(const [pl,label] of route.finaleSigns||[]){
+  if(pl.x+pl.w>=camera&&pl.x<camera+W&&!pl.falling)drawHubLabel(pl.x+pl.w/2,pl.y-48,label);
+ }
  for(const x of route.posts){
   if(x<camera-45||x>camera+W+45)continue;
   const lit=(route.checkpoint??-1)>=x,color=lit?'#baffdb':'#e5c990';
@@ -3371,6 +3547,10 @@ const secretRooms=[
 
 function rememberGuardian(id){
  if(gameMode!=='campaign'&&gameMode!=='story')return;
+ if(gameMode==='campaign'&&!player.creatorMode&&!campaignRoute?.usedCreator){
+  campaignRecords.guardians={...campaignRecords.guardians,[id]:true};
+  saveArcadeData(campaignRecordsKey,campaignRecords);
+ }
  rematchRecords[id]={...rematchRecords[id],unlocked:true};
  saveArcadeData(rematchKey,rematchRecords);
 }
@@ -4523,7 +4703,7 @@ endlessStart.addEventListener('click',event=>{
 function startCastle(){decoys=[];saws=[];barricades=[];stage='castle';score=0;boss=null;saveProgress();castleGate={active:false,kills:0};const segments=[[0,700],[820,1480],[1580,2280],[2380,3000]],spawns=[110,250,390,560,865,990,1120,1280,1410,1625,1750,1900,2070,2230,2410,2500,2585,2670,2755,2810];arena={left:0,right:worldW,portal:{x:worldW-160,y:groundY-88,w:56,h:88}};platforms=segments.map(([x,end])=>({x,y:groundY,w:end-x,h:100})).concat([[250,385,140],[540,335,140],[920,370,150],[1200,320,160],[1680,370,160],[1970,320,150],[2440,375,150],[2700,325,140]].map(([x,y,w])=>({x,y,w,h:20})));shards=[];fireballs=[];shots=[];arrows=[];bossHazards=[];particles=[];enemies=spawns.map((x,i)=>{const [lo,hi]=segments.find(([a,b])=>x>=a&&x<=b);return{x,y:groundY-42,min:Math.max(lo+8,x-65),max:Math.min(hi-40,x+65),dir:i%2?-1:1,hp:2,maxHp:2,t:.9+i*.17,swing:0,swingDuration:.42,swingHit:false,armored:true,type:i%4===0?'sword':i%4===1?'bow':'staff'}});player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=true;player.jumps=0;player.doubleJumpTimer=0;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;camera=0;updateHud()}
 function updateCastleProgress(){if(stage!=='castle'||!castleGate)return;castleGate.kills=enemies.filter(e=>e.hp<=0).length;if(castleGate.kills>=20&&!castleGate.active){castleGate.active=true;burst(arena.portal.x+arena.portal.w/2,arena.portal.y+42,'#cbb0ff',20)}updateHud()}
 function startFinalBoss(){decoys=[];saws=[];barricades=[];victorySequence=null;castleGate=null;enemies=[];shards=[];stage='boss';arena={left:worldW-840,right:worldW-100,portal:{x:worldW-785,y:groundY-88,w:56,h:88}};platforms=[{x:arena.left,y:groundY,w:arena.right-arena.left,h:100}];player.hp=player.maxHp;player.regenTimer=0;player.ultimateSword=true;player.weapon='sword';player.swordCooldown=0;player.x=arena.right-170;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=-1;player.onGround=true;player.jumps=0;player.doubleJumpTimer=0;boss={x:arena.left+340,y:groundY-200,w:200,h:200,hp:950,maxHp:950,attackTimer:1.1,attackCount:0,specialCount:0,specialTimer:3.2,armor:false,armorTimer:0,gravityField:0,face:1,name:'The Final Boss',finalBoss:true,elements:elementNames.slice(),moveClock:0,swordSwing:0,swordQueued:false,colors:{body:'#4a304e',wing:'#a34b56',tail:'#35253e',head:'#d16b63'}};arrows=[];shots=[];fireballs=[];bossHazards=[];particles=[];addCampaignBossPlatforms();updateHud()}
-function nextCourse(){saveProgress();level++;stage='causeway';score=0;boss=null;arena=null;player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=false;player.jumps=0;player.doubleJumpTimer=0;player.dropThrough=0;player.dropPlatformY=null;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;loadCourse(level);updateHud()}
+function nextCourse(){saveProgress();level++;stage='causeway';score=0;boss=null;arena=null;player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=false;player.jumps=0;player.doubleJumpTimer=0;player.dropThrough=0;player.dropPlatformY=null;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;loadCourse(level);storeCampaignCheckpoint();updateHud()}
 function enterBossPortal(){if(gameMode==='story'&&boss?.sagaFinal&&boss.portalActive){
  storyChannels().add(world);
  saveStoryCheckpoint();
@@ -4539,11 +4719,13 @@ function enterBossPortal(){if(gameMode==='story'&&boss?.sagaFinal&&boss.portalAc
   syncCursor();
   return;
  }
- if(world>=5){saveProgress();finish('won');return}saveProgress();world++;level=1;score=0;boss=null;arena=null;stage='causeway';player.hp=player.maxHp;player.regenTimer=0;player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=false;player.jumps=0;player.doubleJumpTimer=0;player.dropThrough=0;player.dropPlatformY=null;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;loadCourse(level);updateHud();return}if(stage==='castle'){if(arenaPortalOpen())startFinalBoss();return}if(boss&&boss.finalBoss){finish('won');return}if(level>=3){startCastle();return}nextCourse()}
-function resetJourneyPrompt(){ironfallGauntlet=null;campaignReplay=null;requestedCampaignReplay=null;campaignRoute=null;gravityVault=null;gameEl.classList.remove('gravity-mode');riftRun=null;sagaSector=null;storyExpedition=null;rematch=null;practice=null;storySecret=null;for(const button of arcadeButtons)button.classList.remove('hidden');endlessRun=null;endlessRetryDevice=null;endlessStart.textContent='Endless';endlessStart.classList.remove('hidden');tutorialStart.classList.remove('hidden');storyStart.classList.remove('hidden');storyQuit.classList.add('hidden');requestedMode='campaign';gameMode='campaign';tutorial=null;storyProgress=null;storyMission=null;storyAction.classList.add('hidden');window.shardboundDeviceStarting=false;selectedDevice=null;gameEl.dataset.device='pc';gameEl.classList.remove('mobile-mode');overlay.classList.remove('ending');overlay.querySelector('.eyebrow').textContent='The beacon calls';overlay.querySelector('h1').textContent='Shardbound';startBtn.classList.remove('hidden');deviceChoice.classList.add('hidden');deviceChoice.setAttribute('aria-hidden','true');keySummary.classList.remove('hidden');introText.textContent='Ride wind rings, master your weapons, or follow the beacon from town into the wilds.';gameNote.textContent='';startBtn.textContent='Begin journey'}
+ if(world>=5){saveProgress();finish('won');return}saveProgress();world++;level=1;score=0;boss=null;arena=null;stage='causeway';player.hp=player.maxHp;player.regenTimer=0;player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=false;player.jumps=0;player.doubleJumpTimer=0;player.dropThrough=0;player.dropPlatformY=null;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;loadCourse(level);storeCampaignCheckpoint();updateHud();return}if(stage==='castle'){if(arenaPortalOpen())startFinalBoss();return}if(boss&&boss.finalBoss){finish('won');return}if(level>=3){startCastle();return}nextCourse()}
+function resetJourneyPrompt(){requestedCampaignContinue=false;ironfallGauntlet=null;campaignReplay=null;requestedCampaignReplay=null;campaignRoute=null;gravityVault=null;gameEl.classList.remove('gravity-mode');riftRun=null;sagaSector=null;storyExpedition=null;rematch=null;practice=null;storySecret=null;for(const button of arcadeButtons)button.classList.remove('hidden');endlessRun=null;endlessRetryDevice=null;endlessStart.textContent='Endless';endlessStart.classList.remove('hidden');tutorialStart.classList.remove('hidden');storyStart.classList.remove('hidden');storyQuit.classList.add('hidden');requestedMode='campaign';gameMode='campaign';tutorial=null;storyProgress=null;storyMission=null;storyAction.classList.add('hidden');window.shardboundDeviceStarting=false;selectedDevice=null;gameEl.dataset.device='pc';gameEl.classList.remove('mobile-mode');overlay.classList.remove('ending');overlay.querySelector('.eyebrow').textContent='The beacon calls';overlay.querySelector('h1').textContent='Shardbound';startBtn.classList.remove('hidden');deviceChoice.classList.add('hidden');deviceChoice.setAttribute('aria-hidden','true');keySummary.classList.remove('hidden');introText.textContent='Ride wind rings, master your weapons, or follow the beacon from town into the wilds.';gameNote.textContent='';startBtn.textContent='Begin journey'}
 function showDeviceChoice(){for(const button of arcadeButtons)button.classList.add('hidden');endlessStart.classList.add('hidden');tutorialStart.classList.add('hidden');storyStart.classList.add('hidden');introText.textContent='Choose how you want to play.';keySummary.classList.add('hidden');gameNote.textContent='Choose PC / Laptop or Mobile to start your journey.';startBtn.classList.add('hidden');deviceChoice.classList.remove('hidden');deviceChoice.setAttribute('aria-hidden','false');requestAnimationFrame(()=>{const preferred=window.matchMedia('(max-width: 700px)').matches?mobileStartBtn:pcStartBtn;preferred.focus({preventScroll:true})})}
 function beginJourney(e){if(e)e.preventDefault();if(gameState==='campaignRetry'){resumeGame();return}if(gameState==='paused'){startGame();return}if(gameState==='playing')return;if(gameState!=='title')resetJourneyPrompt();showDeviceChoice()}
-function chooseDevice(device){selectedDevice=device;gameEl.dataset.device=device;gameEl.classList.toggle('mobile-mode',device==='mobile');try{gameMode=requestedMode;requestedMode='campaign';campaignReplay=requestedCampaignReplay;requestedCampaignReplay=null;reset();if(campaignReplay!==null){world=Math.floor(campaignReplay/3)+1;level=campaignReplay%3+1;loadCourse(level);updateHud()}if(gameMode==='tutorial')startTutorial();else if(gameMode==='story')startStory();else if(gameMode==='endless')startEndlessRun();else if(gameMode==='rift')startRiftRun();else if(gameMode==='practice')startPractice();else if(gameMode==='gravity')startGravityVault();keys={};gameState='playing';overlay.classList.add('hidden');syncCursor();last=performance.now();if(!loopStarted){loopStarted=true;requestAnimationFrame(loop)}canvas.focus({preventScroll:true});gameNote.textContent='';if(gameMode==='rematch')openRematchHall()}catch(error){window.shardboundDeviceStarting=false;console.error('Shardbound device start failed:',error);gameState='title';overlay.classList.remove('hidden');startBtn.classList.add('hidden');deviceChoice.classList.remove('hidden');deviceChoice.setAttribute('aria-hidden','false');gameNote.textContent='Could not start the game: '+(error&&error.message?error.message:'unknown startup error')}}
+function chooseDevice(device){selectedDevice=device;gameEl.dataset.device=device;gameEl.classList.toggle('mobile-mode',device==='mobile');try{gameMode=requestedMode;requestedMode='campaign';campaignReplay=requestedCampaignReplay;requestedCampaignReplay=null;
+const continueSave=requestedCampaignContinue?savedCampaignCheckpoint():null;
+requestedCampaignContinue=false;reset();if(continueSave&&gameMode==='campaign'){resumeSavedCampaign(continueSave)}else if(campaignReplay!==null){world=Math.floor(campaignReplay/3)+1;level=campaignReplay%3+1;loadCourse(level);updateHud()}if(gameMode==='tutorial')startTutorial();else if(gameMode==='story')startStory();else if(gameMode==='endless')startEndlessRun();else if(gameMode==='rift')startRiftRun();else if(gameMode==='practice')startPractice();else if(gameMode==='gravity')startGravityVault();keys={};gameState='playing';overlay.classList.add('hidden');syncCursor();last=performance.now();if(!loopStarted){loopStarted=true;requestAnimationFrame(loop)}canvas.focus({preventScroll:true});gameNote.textContent='';if(gameMode==='rematch')openRematchHall()}catch(error){window.shardboundDeviceStarting=false;console.error('Shardbound device start failed:',error);gameState='title';overlay.classList.remove('hidden');startBtn.classList.add('hidden');deviceChoice.classList.remove('hidden');deviceChoice.setAttribute('aria-hidden','false');gameNote.textContent='Could not start the game: '+(error&&error.message?error.message:'unknown startup error')}}
 window.shardboundChooseDevice=device=>chooseDevice(device);window.shardboundResumeJourney=resumeGame;window.shardboundIsPaused=()=>gameState==='paused'||gameState==='campaignRetry';
 function awardDashCounter(){
  if(stage==='tutorial'||inStoryHub()||player.creatorMode||player.dashCounterEarned)return;
@@ -5020,7 +5202,7 @@ function updateSwordGuard(e,p,dt){
   }
   return;
  }
- const hunting=(stage==='endless'||Math.abs(dx)<210)&&!enemyBelowPlayerPlatform(e,p);
+ const hunting=(stage==='endless'||Math.abs(dx)<(e.campaignShield?278:210))&&!enemyBelowPlayerPlatform(e,p);
  if(hunting&&Math.abs(dx)>14)e.dir=Math.sign(dx);
  if(Math.abs(dx)<96&&Math.abs(dy)<38&&e.t<=0){
   e.dir=Math.sign(dx)||e.dir;
@@ -5051,7 +5233,7 @@ function updateRangedGuard(e,p,dt){
   const angle=Math.atan2(dy,dx),offsets=staff&&e.rival?[-.18,0,.18]:[0];
   for(const offset of offsets){
    const aim=angle+offset;
-   arrows.push({x:sx,y:sy,vx:Math.cos(aim)*speed,vy:Math.sin(aim)*speed,life:3,type:staff?'shard':'arrow',decoyTarget:e.aimDecoy});
+   arrows.push({x:sx,y:sy,vx:Math.cos(aim)*speed,vy:Math.sin(aim)*speed,life:3,type:staff?'shard':'arrow',decoyTarget:e.aimDecoy,returnTurn:(e.campaignScout?.hp>0 ? .72 : 0)});
   }
   e.aimDecoy=null;
   e.t=stage==='castle'?3.4+Math.random()*.6:Math.max(1.95,3.15-(difficultyRank()-1)*.08)+Math.random()*.35;
@@ -5094,7 +5276,12 @@ function drawEnemyTelegraph(e){
  ctx.restore();
 }
 
-function enemyHitDamage(target,base,x,y,trainingTargetHit=false,canCounter=false,guardBreak=false,style=null){if(target.type==='target'&&!trainingTargetHit)return 0;const critical=Math.random()<.3;if(!guardBreak&&!critical&&target.armored&&Math.random()<.1){burst(x,y,'#b9d3de',7);particles.push({x,y,vx:0,vy:-35,life:.65,max:.65,color:'#d7eaf0',size:12,text:'BLOCKED'});return 0}target.impactFlash=.11;
+function enemyHitDamage(target,base,x,y,trainingTargetHit=false,canCounter=false,guardBreak=false,style=null){if(target.type==='target'&&!trainingTargetHit)return 0;const critical=Math.random()<.3;
+ if(!guardBreak&&target.campaignShield&&!target.swing&&Math.sign(player.x+15-target.x-16)===target.dir){
+  burst(x,y,'#d8ebef',6);
+  return 0;
+ }
+ if(!guardBreak&&!critical&&target.armored&&Math.random()<.1){burst(x,y,'#b9d3de',7);particles.push({x,y,vx:0,vy:-35,life:.65,max:.65,color:'#d7eaf0',size:12,text:'BLOCKED'});return 0}target.impactFlash=.11;
  if(target.rival&&style===target.rival.weak){
   base*=1.75;
   if(target.rival.weapon==='staff'&&target.telegraphArmed){
@@ -5156,6 +5343,7 @@ function recoverFromFall(p){
   updateHud();
  }else damage(false);if(gameState==='playing'){p.x=p.lastSafeX;p.y=p.lastSafeY;p.vx=0;p.vy=0;p.onGround=true;p.jumps=0;p.doubleJumpTimer=0;p.swing=0;p.block=0;p.invuln=Math.max(p.invuln,1.15);particles=[];shake=0;camera=Math.max(0,Math.min(worldW-W,p.x-W*.38))}}
 function updateMovingPlatforms(dt){if(stage!=='causeway'&&stage!=='campaignGauntlet')return;
+ if(stage==='causeway'&&gameMode==='campaign'&&campaignRoute?.canal)updateCampaignCanal(campaignRoute.canal,dt);
  const dynamics=stage==='campaignGauntlet'?ironfallGauntlet?.dynamics:campaignRoute?.dynamics;
  for(const bridge of dynamics?.bridges||[])bridge.phasedOut=campaignBridgePhase(bridge)>=2.3;
  for(const saw of saws){saw.x+=saw.dir*saw.speed*dt;if(saw.x<saw.min){saw.x=saw.min;saw.dir=1}else if(saw.x>saw.max){saw.x=saw.max;saw.dir=-1}}for(const pl of platforms){if(!pl.moving)continue;const oldX=pl.x,oldY=pl.y,riding=player.onGround&&Math.abs(player.y+player.h-oldY)<5&&player.x+player.w>oldX&&player.x<oldX+pl.w;pl.phase+=dt*pl.speed;pl.x=pl.baseX+Math.sin(pl.phase+pl.phaseOffset)*pl.ampX;if(pl.lavaLift){
@@ -5201,7 +5389,9 @@ function damage(showEffect=true,sourceX=null){
  else if(riftRun)finishRiftRun(false);
  else finish('lost');
  }}
-function finish(state){const story=gameMode==='story',stats=story?storyStats:saveStats;victorySequence=null;gameState=state;syncCursor();overlay.classList.remove('hidden');resetJourneyPrompt();overlay.classList.add('ending');overlay.querySelector('.eyebrow').textContent=state==='won'?'Journey complete':'Run ended';overlay.querySelector('h1').textContent=state==='won'?'Shardbound is saved!':'The knight has fallen';introText.textContent=story&&state==='won'?'You restored the channels through all three parts and brought the last light back to Beacon Town.':state==='won'?`You cleared all 15 elemental stages, defeated the final guardian, and recovered ${totalScore} shards. The realms can shine again!`:`You recovered ${totalScore} shards before your health ran out. Catch your breath and try the journey again.`;keySummary.classList.add('hidden');deviceChoice.classList.add('hidden');deviceChoice.setAttribute('aria-hidden','true');startBtn.classList.remove('hidden');startBtn.textContent=story?'Begin journey':state==='won'?'Play again':'Try again';gameNote.textContent=story?'':`Best shards: ${stats.bestShards||0} · lifetime shards: ${stats.lifetimeShards||0}`}
+function finish(state){if(state==='won'&&gameMode==='campaign'){
+ campaignCheckpoint={};saveArcadeData(campaignCheckpointKey,campaignCheckpoint);
+ }const story=gameMode==='story',stats=story?storyStats:saveStats;victorySequence=null;gameState=state;syncCursor();overlay.classList.remove('hidden');resetJourneyPrompt();overlay.classList.add('ending');overlay.querySelector('.eyebrow').textContent=state==='won'?'Journey complete':'Run ended';overlay.querySelector('h1').textContent=state==='won'?'Shardbound is saved!':'The knight has fallen';introText.textContent=story&&state==='won'?'You restored the channels through all three parts and brought the last light back to Beacon Town.':state==='won'?`You cleared all 15 elemental stages, defeated the final guardian, and recovered ${totalScore} shards. The realms can shine again!`:`You recovered ${totalScore} shards before your health ran out. Catch your breath and try the journey again.`;keySummary.classList.add('hidden');deviceChoice.classList.add('hidden');deviceChoice.setAttribute('aria-hidden','true');startBtn.classList.remove('hidden');startBtn.textContent=story?'Begin journey':state==='won'?'Play again':'Try again';gameNote.textContent=story?'':`Best shards: ${stats.bestShards||0} · lifetime shards: ${stats.lifetimeShards||0}`}
 function safeCourseX(x,pad=26){const spans=platforms.filter(pl=>pl.y>=groundY);let best=x,bestDistance=Infinity;for(const pl of spans){const spot=Math.max(pl.x+pad,Math.min(pl.x+pl.w-pad,x)),distance=Math.abs(spot-x);if(distance<bestDistance){best=spot;bestDistance=distance}}return best}
 function onFrostSheet(p){
  if(courseIndex()!==6||stage!=='causeway')return false;
@@ -5870,7 +6060,10 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
 
  if(p.counterTimer>0)p.counterTimer=Math.max(0,p.counterTimer-dt);
  updateWeaponHud();
- if(p.dashTrail){p.dashTrail.time=Math.max(0,p.dashTrail.time-dt);if(!p.dashTrail.time)p.dashTrail=null}if(p.hp<p.maxHp){p.regenTimer+=dt;if(p.regenTimer>=4){p.hp=Math.min(p.maxHp,p.hp+1);p.regenTimer-=4;updateHud()}}else p.regenTimer=0;updateFragilePlatforms(dt);springPads.forEach(pad=>pad.cooldown=Math.max(0,pad.cooldown-dt));
+ if(p.dashTrail){p.dashTrail.time=Math.max(0,p.dashTrail.time-dt);if(!p.dashTrail.time)p.dashTrail=null}if(p.hp<p.maxHp){p.regenTimer+=dt;if(p.regenTimer>=4){p.hp=Math.min(p.maxHp,p.hp+1);p.regenTimer-=4;updateHud()}}else p.regenTimer=0;updateFragilePlatforms(dt);springPads.forEach(pad=>{
+  pad.cooldown=Math.max(0,pad.cooldown-dt);
+  if(pad.platform){pad.x=pad.platform.x+pad.offset;pad.y=pad.platform.y}
+ });
  updateGravityFlip(p,dt);
  if(p.onGround&&!groundSurfaceAt(p,p.x))p.onGround=false;
  const move=movementDirection(),wet=inWater(p),ice=onFrostSheet(p);
@@ -5944,7 +6137,8 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  const swingProgress=p.swingDuration?1-p.swing/p.swingDuration:0;
  if(p.weapon==='sword'&&p.swing>0&&swingProgress>=.22&&swingProgress<=.76)hitCampaignSwitch(p);
  if(p.weapon==='sword'&&p.onGround&&p.swing>0&&p.swingDamageMultiplier>1&&!p.bigImpactDone&&swingProgress>=.82){p.bigImpactDone=true;const impactX=p.x+p.w/2+p.swingFace*48,surface=platforms.filter(pl=>impactX>=pl.x&&impactX<=pl.x+pl.w&&pl.y>=p.y+p.h-8).sort((a,b)=>a.y-b.y)[0];if(surface)groundScars.push({x:impactX,y:surface.y,life:5,maxLife:5});for(const b of barricades){if(!b.alive||Math.abs((b.x+b.w/2)-impactX)>58)continue;b.hp--;burst(b.x+b.w/2,b.y+24,'#e6c58f',10);if(b.hp<=0){b.alive=false;burst(b.x+b.w/2,b.y+24,'#ffe1a0',18)}}}if(p.weapon==='sword'&&p.swing>0&&swingProgress>=.22&&swingProgress<=.76){enemies.forEach(e=>{if(e.hp>0&&e.type!=='target'&&!p.swingHits.has(e)&&meleeWeaponHitsRect(p,{x:e.x,y:e.y,w:32,h:42})){p.swingHits.add(e);let hitDamage=enemyHitDamage(e,((player.ultimateSword?3:1)*(p.swingDamageMultiplier||1)+essenceDamage(e))*weaponFinishMultiplier('sword'),e.x+15,e.y+18,false,true,p.swingDamageMultiplier>1,'sword');if(hitDamage>0&&e.marked>0){e.marked=0;hitDamage*=3;burst(e.x+16,e.y+18,'#8bf3ff',15);for(const nearby of enemies){if(nearby===e||nearby.hp<=0||Math.hypot(nearby.x-e.x,nearby.y-e.y)>82)continue;nearby.hp=Math.max(0,nearby.hp-enemyHitDamage(nearby,Math.max(weaponFinishMultiplier('sword'),hitDamage*.5),nearby.x+16,nearby.y+20));burst(nearby.x+16,nearby.y+20,'#8bf3ff',5)}particles.push({x:e.x+16,y:e.y+8,vx:0,vy:-48,life:.7,max:.7,color:'#9bf7ff',size:12,text:'KINETIC DETONATION'})}e.hp=Math.max(0,e.hp-hitDamage);if(hitDamage>0&&p.swingDamageMultiplier>1){interruptEnemy(e,Math.sign(e.x-p.x)||p.swingFace);shake=Math.max(shake,3.2)}applyEssenceEffects(e,p.swingFace);if(e.cosmicBrand>0)detonateCosmicBrand(e);if(stage==='castle'&&e.hp<=0)updateCastleProgress();burst(e.x+15,e.y+18,player.ultimateSword?'#c99cff':'#ffd477',player.ultimateSword?14:7)}});if(boss&&boss.hp>0&&!p.swingHits.has(boss)&&meleeWeaponHitsRect(p,{x:boss.x,y:boss.y+12,w:boss.w,h:boss.h-20})){p.swingHits.add(boss);if(!boss.armor||player.ultimateSword){boss.hp=Math.max(0,boss.hp-bossHitDamage(boss.x+(p.swingFace>0?0:boss.w),boss.y+58,15*(p.swingDamageMultiplier||1)*weaponFinishMultiplier('sword'),true));applyEssenceEffects(boss,p.swingFace);burst(boss.x+(p.swingFace>0?0:boss.w),boss.y+58,player.ultimateSword?'#c99cff':'#ffd477',player.ultimateSword?14:9);updateHud();if(boss.hp<=0)advanceBossLevel()}else burst(boss.x+boss.w/2,boss.y+58,'#aebfce',6)}}
- for(const s of shards){if(!s.got&&!s.platform?.falling&&Math.abs((p.x+p.w/2)-s.x)<25&&Math.abs((p.y+p.h/2)-(s.y+Math.sin(performance.now()/260+s.phase)*7.5))<30){s.got=true;pickupEffects.push({x:s.x,y:s.y,time:0,max:.42,color:level===2?'#a9f27f':(elementColors[currentMode().element]||'#b5fff3')});if(pickupEffects.length>12)pickupEffects.shift();score++;if(stage!=='tutorial'){totalScore++;saveProgress(true)}player.ultimateCharge=Math.min(100,(player.ultimateCharge||0)+10);if(level===2)player.hp=Math.min(player.maxHp,player.hp+1);burst(s.x,s.y,level===2?'#a9f27f':'#b5fff3',6);updateHud()}}
+ for(const s of shards){if(!s.got&&!s.platform?.falling&&Math.abs((p.x+p.w/2)-s.x)<25&&Math.abs((p.y+p.h/2)-(s.y+Math.sin(performance.now()/260+s.phase)*7.5))<30){s.got=true;pickupEffects.push({x:s.x,y:s.y,time:0,max:.42,color:level===2?'#a9f27f':(elementColors[currentMode().element]||'#b5fff3')});if(pickupEffects.length>12)pickupEffects.shift();score++;if(stage!=='tutorial'){totalScore++;saveProgress(true)}player.ultimateCharge=Math.min(100,(player.ultimateCharge||0)+10);if(level===2)player.hp=Math.min(player.maxHp,player.hp+1);burst(s.x,s.y,level===2?'#a9f27f':'#b5fff3',6);if(campaignRoute?.checkpoint!=null)storeCampaignCheckpoint();updateHud()}}
+ if(gameMode==='campaign'&&stage==='causeway')updateCampaignTeams(p);
  enemies.forEach(e=>{
    if(e.hp<=0||e.type==='target'||e.practice)return;if(e.elite&&e.type!=='staff'){const floor=platforms.filter(pl=>!pl.falling&&e.x+16>pl.x&&e.x+16<pl.x+pl.w&&pl.y>=e.y+42).reduce((best,pl)=>Math.min(best,pl.y),groundY);e.y=floor-42}e.marked=Math.max(0,(e.marked||0)-dt);e.cosmicBrand=Math.max(0,(e.cosmicBrand||0)-dt);e.rooted=Math.max(0,(e.rooted||0)-dt);
    e.impactFlash=Math.max(0,(e.impactFlash||0)-dt);
@@ -5961,7 +6155,12 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  updateCourseEffects(p,dt);
  updateBossFight(p,dt);
  bossHazards=bossHazards.filter(h=>h.life>0);for(const h of bossHazards){if(h.activeDelay>0){h.activeDelay=Math.max(0,h.activeDelay-dt);continue}if(h.type==='stomp'){h.x+=h.vx*dt;if(h.x+h.w<((arena&&arena.left)||0)||h.x>((arena&&arena.right)||worldW))h.life=0}else if(h.type==='icicle'){h.y+=h.vy*dt;if(h.y>=groundY){h.life=0;burst(h.x+h.w/2,groundY-3,h.element==='crystal'?'#e9a9ef':'#c8f3ff',5)}}h.life-=dt;const contact=h.type==='vine'?p.onGround&&rect(h,{x:p.x,y:p.y,w:p.w,h:p.h}):(h.type==='beam'||h.type==='claw'||h.type==='stomp'||h.type==='icicle')&&rect(h,{x:p.x,y:p.y,w:p.w,h:p.h});if(contact&&!h.hit){h.hit=true;if(h.type==='stomp'||h.type==='icicle')h.life=0;damage(true,h.x+h.w/2)}}
- arrows=arrows.filter(a=>a.life>0&&a.x>-20&&a.x<worldW+20&&a.y>-100&&a.y<H+100);for(const a of arrows){if(Math.hypot(a.vx,a.vy)>220){a.trail=a.trail||[];a.trail.push({x:a.x,y:a.y});if(a.trail.length>5)a.trail.shift()}if(a.rivalDisk){
+ arrows=arrows.filter(a=>a.life>0&&a.x>-20&&a.x<worldW+20&&a.y>-100&&a.y<H+100);for(const a of arrows){
+ if(a.returnTurn>0){
+  a.returnTurn-=dt;
+  if(a.returnTurn<=0){a.vx*=-.82;a.vy*=-.82;burst(a.x,a.y,'#ffe0a9',5)}
+ }
+ if(Math.hypot(a.vx,a.vy)>220){a.trail=a.trail||[];a.trail.push({x:a.x,y:a.y});if(a.trail.length>5)a.trail.shift()}if(a.rivalDisk){
   a.age+=dt;
   if(a.age>.60&&!a.curled){a.curled=true;a.vx*=-1;a.vy*=-1}
  }a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;if(rect(a.type==='shard'?{x:a.x-8,y:a.y-8,w:16,h:16}:{x:a.x-10,y:a.y-3,w:20,h:6},{x:p.x,y:p.y,w:p.w,h:p.h})){a.life=0;let comingFromFront=p.face>0?a.x>p.x+p.w/2:a.x<p.x+p.w/2;if(p.block>0&&comingFromFront)burst(a.x,a.y,'#d8f6e9',5);else damage(true,a.x)}else if(a.decoyTarget&&a.decoyTarget.life>0&&rect({x:a.x-10,y:a.y-4,w:20,h:8},{x:a.decoyTarget.x,y:a.decoyTarget.y,w:30,h:48})){a.life=0;a.decoyTarget.life=0;burst(a.x,a.y,'#9cefff',7);continue}}
@@ -6000,6 +6199,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  if(gameState!=='playing')return;
  if(stage==='causeway'&&campaignGateOpen()&&p.x>worldW-140){
   const summary=gameMode==='campaign'?recordCampaignClear():'';
+  storeCampaignCheckpoint();
   if(campaignReplay!==null){finishCampaignReplay(summary);return}
   if(level===3)enterBossLevel();else nextCourse();
   if(summary)particles.push({x:player.x+15,y:player.y-26,vx:0,vy:-18,life:2,max:2,color:'#ffe7bb',size:13,text:summary});
@@ -7667,6 +7867,7 @@ function drawWorld(){
  drawCombatParticles();drawSawHazards();ctx.restore();
  drawNearFraming(theme);
  drawProgressMap();
+ drawFinalShardCompass();
  // little horizon caption
  if(gameState==='playing'&&stage==='causeway'&&!campaignGateOpen()){drawHubLabel(W/2,102,`Collect ${shardGoal()} shards to open the gate`)}else if(gameState==='playing'&&stage==='castle'&&castleGate&&!arenaPortalOpen()){ctx.fillStyle='#e3d6b4';ctx.font='700 12px system-ui';ctx.fillText('DEFEAT EVERY GUARD TO OPEN THE KEEP',W/2-135,36)}
 }
