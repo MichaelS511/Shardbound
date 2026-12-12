@@ -548,9 +548,12 @@ function drawStoryGuardianPortrait(context,key){
  if(key==='knight'){
   context.save();context.translate(19,84);context.scale(3,3);
   actorPlate([[-5,23],[11,15],[24,15],[38,25],[40,39],[-7,39]],'#214777','#101927',1.3,0,0,context);
-  actorPlate([[5,18],[17,16],[28,17],[32,24],[26,36],[16,41],[7,33]],'#347574','#101927',1.3,0,0,context);
-  enamelLine(context,[[5,22],[9,25],[16,29],[24,24],[30,21]],'#dfb77a',1.3);
-  enamelInlay(context,16,26,3.9,'#9ffbd1','#1a545f');
+  actorPlate([[5,18],[17,16],[28,17],[32,24],[26,36],[16,41],[7,33]],knightArmorMetal('astral',7,18,29,36,context),'#101927',1.3,0,0,context);
+  actorPlate([[-5,23],[2,17],[10,17],[13,24],[6,31],[-3,29]],knightArmorMetal('water',-5,19,9,32,context),'#101927',1.1,0,0,context);
+  actorPlate([[23,19],[29,15],[35,19],[38,25],[32,31],[25,27]],knightArmorMetal('fire',29,16,33,31,context),'#101927',1.1,0,0,context);
+  enamelLine(context,[[-3,24],[1,21],[6,23],[9,22]],'#b7fff3',.9);
+  enamelLine(context,[[31,18],[29,22],[33,23],[30,28]],'#ffba78',1);
+  drawKnightAstralSeal(context,16,26,1.05);
   drawKnightHelm(context);
   context.restore();
   return;
@@ -8093,22 +8096,48 @@ function actorPlate(points,fill,stroke,width=1.3,x=0,y=0,c=ctx){
  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
 }
 
+// Match the armor alloys to the Riptide blades, Magmaheart, chakram, and Frostfang.
+const knightArmorMetals={
+ water:['#e3fffc','#5cdfdf','#23618a','#102540'],
+ fire:['#fff1af','#ff8050','#a63949','#35192e'],
+ astral:['#e8faff','#98a9ff','#433875','#1d1937'],
+ ice:['#efffff','#83eaff','#42649c','#16273f']
+};
+
+function knightArmorMetal(element,x1,y1,x2,y2,c=ctx){
+ const [light,metal,shade,base]=knightArmorMetals[element];
+ return enamelGradient(c,x1,y1,x2,y2,[[0,light],[.24,metal],[.49,shade],[.70,base],[.84,shade],[1,base]]);
+}
+
+function drawKnightAstralSeal(c,x,y,size,coreColor='#cdd8ff'){
+ c.save();c.translate(x,y);c.scale(size,size);
+ const [light,metal,,shade]=knightArmorMetals.astral;
+ c.strokeStyle=metal;c.lineWidth=.7;
+ c.beginPath();c.ellipse(0,0,6.3,2.65,-.48,0,Math.PI*2);c.stroke();
+ drawPrism(0,0,2.25,3.75,coreColor,shade,1,c);
+ enamelInlay(c,-5,2.5,1,light,shade);
+ enamelInlay(c,4.3,-2.4,.85,light,shade);
+ c.restore();
+}
+
 function drawKnightHelm(c=ctx){
  const ink='#101927';
- const shell=enamelGradient(c,5,0,29,19,[[0,'#ecf0d7'],[.24,'#9fcebd'],[.43,'#426b72'],[.64,'#223642'],[1,'#12272f']]);
- const crest=enamelGradient(c,-4,-14,21,3,[[0,'#779396'],[.34,'#f5f5d9'],[.62,'#fff3be'],[1,'#9e704a']]);
+ const shell=knightArmorMetal('ice',8,0,31,20,c);
+ const crest=enamelGradient(c,3,-15,22,4,[[0,'#71b9e2'],[.36,'#efffff'],[.59,'#a6edff'],[1,'#42649c']]);
  const plate=(points,fill,edge=ink,width=1.45)=>actorPlate(points,fill,edge,width,0,0,c);
  plate([[5,9],[6,3],[11,-2],[23,-3],[28,1],[32,8],[30,14],[24,19],[15,20],[8,16]],shell);
  c.fillStyle=crest;c.strokeStyle=ink;c.lineWidth=1.4;
  c.beginPath();c.moveTo(6,7);c.quadraticCurveTo(3,-2,-7,-9);
  c.quadraticCurveTo(8,-6,13,-13);c.quadraticCurveTo(20,-22,24,-18);
  c.quadraticCurveTo(18,-12,22,-6);c.lineTo(27,0);c.lineTo(17,-1);c.closePath();c.fill();c.stroke();
- enamelLine(c,[[-3,-8],[8,-7],[14,-13],[21,-17]],'#fff4c6',.95);
+ plate([[6,3],[11,-2],[23,-3],[17,1],[13,4]],'#b9f7ff',null);
+ enamelLine(c,[[-3,-8],[8,-7],[14,-13],[21,-17]],'#efffff',.95);
+ enamelLine(c,[[8,-7],[13,-4],[17,-4],[21,0]],'#6599cf',.72);
  plate([[9,8],[17,4],[25,3],[31,7],[26,12],[21,12],[19,16],[14,14],[11,11]],'#102432');
  plate([[13,8],[21,5.8],[28,6.6],[25,8.5],[20,8.7],[17.4,11]],'#ffdb83',null);
  enamelLine(c,[[15,8.1],[21,6.7],[26.5,7]],'#fff7cf',.69);
- plate([[20,12],[26,11],[29,9],[28,13],[23,17],[17,19],[13,16]],'#588b89',ink,.75);
- enamelLine(c,[[12,13],[15,16],[19,17],[25,14]],'#bcdfcc',.75);
+ plate([[20,12],[26,11],[29,9],[28,13],[23,17],[17,19],[13,16]],'#5689b0',ink,.75);
+ enamelLine(c,[[12,13],[15,16],[19,17],[25,14]],'#cdfaff',.75);
  for(const x of [19,22,25])enamelLine(c,[[x,12.5],[x-1.3,14.2]],'#182f3b',.79);
  enamelInlay(c,8.8,9.5,1.45,'#ebd797','#526870');
 }
@@ -8117,7 +8146,7 @@ function drawKnightMantle(x,y,flap,t){
  const stride=Math.min(1,Math.abs(player.vx)/165);
  const tail=24+stride*15+flap;
  ctx.save();ctx.translate(x+12,y+15);ctx.lineJoin='round';
- const velvet=enamelGradient(ctx,-tail,17,8,5,[[0,'#2540a0'],[.17,'#459bc6'],[.35,'#335e9c'],[.53,'#20295d'],[.76,'#288a91'],[1,'#17263c']]);
+ const velvet=enamelGradient(ctx,-tail,17,8,5,[[0,'#125674'],[.17,'#42b5c7'],[.36,'#257793'],[.55,'#192f59'],[.78,'#298799'],[1,'#17263c']]);
  ctx.fillStyle=velvet;ctx.strokeStyle='#221833';ctx.lineWidth=1.7;
  ctx.beginPath();ctx.moveTo(6,-1);ctx.bezierCurveTo(-10,-7,-13,2,-17,7);
  ctx.bezierCurveTo(-tail*.68,9,-tail*.61,14,-tail-7,17);
@@ -9832,8 +9861,7 @@ function drawGroundRoll(player,trail){
  const progress=trail.distance>1?
   Math.min(1,travelled/trail.distance):
   Math.min(1,(trail.max-trail.time)/.26);
- const body=ctx.createLinearGradient(-15,-16,15,16);
- body.addColorStop(0,'#c2e0cd');body.addColorStop(.4,'#4b9490');body.addColorStop(1,'#183446');
+
  ctx.save();
  ctx.translate(player.x+player.w/2,player.y+player.h-17);
  ctx.scale(trail.dir,1);
@@ -9844,14 +9872,15 @@ function drawGroundRoll(player,trail){
  ctx.beginPath();ctx.moveTo(9,-15);ctx.quadraticCurveTo(-12,-20,-17,-7);
  ctx.quadraticCurveTo(-23,8,-9,16);ctx.lineTo(4,13);ctx.quadraticCurveTo(-8,7,-9,-1);
  ctx.quadraticCurveTo(-7,-10,9,-15);ctx.closePath();ctx.fill();ctx.stroke();
- actorPlate([[-10,-4],[-1,-13],[9,-9],[16,0],[10,10],[-5,13],[-12,5]],body,outline,1.6);
- actorPlate([[-7,2],[2,0],[7,7],[6,13],[-2,17],[-12,14],[-13,8]],'#234b5b',outline,1.5);
- actorPlate([[3,1],[10,0],[13,6],[9,13],[4,14],[5,7]],'#6ea99c',outline,1.4);
+ actorPlate([[-10,-4],[-1,-13],[9,-9],[16,0],[10,10],[-5,13],[-12,5]],knightArmorMetal('astral',-5,-10,7,13),outline,1.6);
+ actorPlate([[-7,2],[2,0],[7,7],[6,13],[-2,17],[-12,14],[-13,8]],knightArmorMetal('water',-8,0,3,16),outline,1.5);
+ actorPlate([[3,1],[10,0],[13,6],[9,13],[4,14],[5,7]],knightArmorMetal('fire',6,0,11,13),outline,1.4);
+ enamelLine(ctx,[[9,3],[7,6],[10,7],[7,10]],'#ffbd7c',.8);
  ctx.save();ctx.translate(1,-14);ctx.scale(.58,.58);drawKnightHelm();ctx.restore();
  ctx.strokeStyle='#edc68d';ctx.lineWidth=1.1;
  ctx.beginPath();ctx.moveTo(-10,-3);ctx.lineTo(-3,-9);ctx.lineTo(3,-9);
  ctx.moveTo(-8,12);ctx.lineTo(-4,14);ctx.lineTo(1,13);ctx.stroke();
- enamelInlay(ctx,-3,2,2.8,'#c6f4ed','#64517f');
+ drawKnightAstralSeal(ctx,-3,-2,.72);
  enamelLine(ctx,[[-10,-10],[-14,-3],[-15,4],[-10,12]],'#f7bd84',1);
  ctx.restore();
 }
@@ -9873,46 +9902,54 @@ function drawPlayer(){
 
  const capeFlap=Math.sin(animTime*12.5)*runBlend*5.8+(p.onGround?0:Math.sin(animTime*5.5)*3.1)+(p.dropAnim>0?dropPose*12.5:0);
  drawKnightMantle(x,y,capeFlap,animTime);
- const ink='#101927',gold='#e5b978',edge='#e9f1d7';
- const enamel=enamelGradient(ctx,3,14,31,43,[[0,'#b9e0cb'],[.27,'#4c9f98'],[.42,'#245c62'],[.58,'#173a4d'],[.76,'#427277'],[1,'#182633']]);
- const brass=enamelGradient(ctx,7,10,27,35,[[0,'#fff1ba'],[.24,'#e3bb77'],[.54,'#7e514b'],[.76,'#c08959'],[1,'#51404b']]);
+ const ink='#101927',gold='#e5b978';
  ctx.save();ctx.translate(x,y);
+ const breastplate=knightArmorMetal('astral',8,15,26,40);
+ const brass=enamelGradient(ctx,7,10,27,35,[[0,'#fff1ba'],[.24,'#e3bb77'],[.54,'#7e514b'],[.76,'#c08959'],[1,'#51404b']]);
  for(let leg=0;leg<2;leg++){
   const phase=(p.gaitPhase||0)+leg*Math.PI;
   const step=p.onGround?Math.sin(phase)*runBlend:0;
   const tuck=p.onGround?0:p.dropAnim>0?-5*dropPose:(p.vy<0?2:-2);
   ctx.save();ctx.translate(leg?22:9,34);ctx.rotate(step*.27+tuck*.012);
-  actorPlate([[-5,-3],[4,-3],[4,5+tuck],[9,10+tuck],[9,13+tuck],[-6,13+tuck],[-6,8+tuck],[-3,4]],leg?'#315e68':enamel,ink,1.35);
-  actorPlate([[-3,0],[3,-2],[3,3],[-1,7+tuck],[-4,5]],'#89b8a7',ink,.65);
+  actorPlate([[-5,-3],[4,-3],[4,5+tuck],[9,10+tuck],[9,13+tuck],[-6,13+tuck],[-6,8+tuck],[-3,4]],knightArmorMetal('ice',-4,-2,5,11),ink,1.35);
+  actorPlate([[-3,0],[3,-2],[3,3],[-1,7+tuck],[-4,5]],leg?'#77a6ce':'#a9e8f5',ink,.65);
   actorPlate([[-6,10+tuck],[0,8+tuck],[6,9+tuck],[9,11+tuck],[6,12+tuck],[-6,12+tuck]],brass);
-  enamelLine(ctx,[[-2,0],[0,0],[1,3]],edge,.7);
+  enamelLine(ctx,[[-2,0],[0,0],[1,3],[-1,5+tuck]],'#efffff',.7);
   ctx.restore();
  }
- actorPlate([[5,17],[13,14],[23,15],[28,19],[26,30],[22,37],[16,43],[10,40],[5,31]],enamel,ink,1.7);
+ actorPlate([[5,17],[13,14],[23,15],[28,19],[26,30],[22,37],[16,43],[10,40],[5,31]],breastplate,ink,1.7);
  actorPlate([[6,27],[13,31],[17,30],[22,27],[26,25],[25,31],[17,38],[10,34]],brass,ink,1);
  actorPlate([[10,36],[15,39],[20,36],[20,43],[16,48],[12,44]],'#203b62',ink,1);
  enamelLine(ctx,[[12,40],[16,44],[19,40]],gold,.9);
  for(const side of [-1,1]){
   ctx.save();ctx.translate(16,0);ctx.scale(side,1);
-  actorPlate([[1,17],[6,16],[11,19],[9,25],[4,29],[2,26]],'#367571',ink,.8);
-  enamelLine(ctx,[[3,18],[8,19],[9,21],[6,25]],edge,.85);
+  actorPlate([[1,17],[6,16],[11,19],[9,25],[4,29],[2,26]],'#56548b',ink,.8);
+  enamelLine(ctx,[[3,18],[8,19],[9,21],[6,25]],'#cdd8ff',.85);
   enamelInlay(ctx,9,27,1.25,'#fce4a6','#5b6063');
   ctx.restore();
  }
- const coreColor=p.essences.length?['#ffa271','#a1df86','#89eaff','#e4f4f3','#d9b2ff'][Math.min(4,p.essences.length-1)]:'#a1ffdd';
+ const coreColor=p.essences.length?['#ffa271','#a1df86','#89eaff','#e4f4f3','#d9b2ff'][Math.min(4,p.essences.length-1)]:'#cdd8ff';
  actorPlate([[16,14],[24,22],[20,29],[16,33],[11,28],[8,22]],brass,ink,1.1);
- actorPlate([[16,16],[20,21],[23,22],[19,24],[16,30],[13,24],[10,22],[13,21]],coreColor,ink,.8);
- enamelInlay(ctx,16,22,2.3,'#f1ffed','#3d786b');
- for(const [origin,scale] of [[6,.87],[28,-1]]){
+ actorPlate([[16,16],[23,22],[16,31],[9,22]],'#252247',ink,.8);
+ drawKnightAstralSeal(ctx,16,23,1.03,coreColor);
+ for(const [origin,scale,element] of [[6,.87,'water'],[28,-1,'fire']]){
   ctx.save();ctx.translate(origin,17);ctx.scale(scale,1);
-  actorPlate([[1,-7],[8,-3],[8,3],[3,8],[-5,9],[-10,3],[-12,-4],[-7,-3],[-3,-8]],enamel,ink,1.5);
+  const [highlight,tint]=knightArmorMetals[element];
+  actorPlate([[1,-7],[8,-3],[8,3],[3,8],[-5,9],[-10,3],[-12,-4],[-7,-3],[-3,-8]],
+   knightArmorMetal(element,-8,-6,4,9),ink,1.5);
   actorPlate([[-11,-3],[-7,-2],[-3,-7],[1,-6],[6,-3],[2,-1],[-4,-2],[-7,1]],brass,ink,.75);
-  actorPlate([[-8,3],[-3,2],[2,3],[6,1],[4,5],[-1,8],[-6,6]],'#73a79a',ink,.65);
-  enamelLine(ctx,[[-7,3],[-3,3],[1,5],[4,3]],edge,.76);
+  if(element==='water'){
+   ctx.strokeStyle=highlight;ctx.lineWidth=.9;ctx.beginPath();
+   ctx.moveTo(-9,1);ctx.quadraticCurveTo(-5,-1,-2,2);ctx.quadraticCurveTo(1,5,6,2);
+   ctx.moveTo(-6,5);ctx.quadraticCurveTo(-3,3,0,6);ctx.quadraticCurveTo(2,7,4,5);ctx.stroke();
+  }else{
+   enamelLine(ctx,[[-8,1],[-4,0],[-2,3],[1,1],[5,3],[2,6]],tint,1.2);
+   enamelLine(ctx,[[-4,0],[-2,3],[1,1]],highlight,.7);
+  }
   ctx.restore();
  }
- actorPlate([[25,20],[30,20],[33,25],[30,31],[24,30],[21,26]],enamel,ink,1.2);
- actorPlate([[24,25],[31,23],[31,26],[24,29]],brass,ink,.8);
+ actorPlate([[25,20],[30,20],[33,25],[30,31],[24,30],[21,26]],knightArmorMetal('fire',24,19,32,31),ink,1.2);
+ enamelLine(ctx,[[24,25],[27,24],[28,27],[31,25]],'#ffc081',.9);
  drawKnightHelm();
  ctx.restore();
  // A brief pale crescent makes each blade swing easy to read without a heavy glow.
