@@ -856,6 +856,7 @@ function openStorySaveMenu(checkpoint){
  continueOption.focus({preventScroll:true});
 }
 storyQuit.addEventListener('click',()=>{
+ if(stage==='storyEvent'&&beaconEpisode){enterStoryTown(true);resumeStoryPlay();overlay.classList.add('hidden');return}
  if(stage==='storyMission'){overlay.classList.add('hidden');retreatFromStoryMission();return}
  if(stage==='storyExpedition'){overlay.classList.add('hidden');returnFromExpedition();return}
  if(stage==='storySaga'&&sagaSector){overlay.classList.add('hidden');leaveSagaSector();return}
@@ -908,6 +909,248 @@ function drawBeaconLake(time){
  }
 }
 
+const beaconEpisodes=[
+ {name:'The Broken Span',speaker:'Iven',brief:'Bring the bridgewright home. Sable is racing you to the worksite.'},
+ {name:'Bells in the Storm',speaker:'Mara',brief:'Ring all three bells above the pass. Watch the amber warning before lightning strikes.'},
+ {name:'Hold the Last Light',speaker:'Iven',brief:'Stay close to the beacon and clear the patrols while the town relights it.'}
+];
+const bridgewright={name:'Renn',role:'Bridgewright',job:'smith',coat:'#557965',trim:'#e3bd87',skin:'#b98269',hair:'#453645',x:1146};
+const shardRival={name:'Sable',role:'Shard hunter',job:'messenger',coat:'#765480',trim:'#edc38e',skin:'#b67556',hair:'#2a2635',x:175};
+let beaconEpisode=null;
+
+function readBeaconEpisodes(data){
+ return {
+  completed:readStoryIds(data?.completed,3),
+  plan:['ward','patrol'].includes(data?.plan)?data.plan:null,
+  helpedSable:data?.helpedSable===true,
+  rivalChoice:data?.rivalChoice===true,
+  wonRace:data?.wonRace===true
+ };
+}
+function beaconProgress(){
+ return storyProgress.beacon||(storyProgress.beacon=readBeaconEpisodes(null));
+}
+function nextBeaconEpisode(){
+ if(!storyProgress?.answeredAlarm)return 0;
+ const progress=beaconProgress();
+ if(progress.completed.has(1)&&!progress.plan)return 0;
+ for(let id=1;id<=currentStoryAct();id++)if(!progress.completed.has(id))return id;
+ return 0;
+}
+
+function beaconTownAction(x){
+ if(!storyProgress?.answeredAlarm)return null;
+ const progress=beaconProgress();
+ if(progress.completed.has(1)&&Math.abs(x-bridgewright.x)<28)return {x:bridgewright.x,label:'Talk to Renn',action:()=>showStoryScene('Beacon Town','Renn’s workshop',[['Renn','The roof steps are up. I’m cutting the spare boards for the Keeper’s chamber.',bridgewright]])};
+ if(progress.completed.has(1)&&!progress.plan&&Math.abs(x-1050)<80)
+  return {x:1050,label:'Hear Mara and Iven',action:chooseBeaconPlan};
+ const id=nextBeaconEpisode();
+ if(id&&Math.abs(x-1050)<80)return {x:1050,label:beaconEpisodes[id-1].name,action:()=>launchBeaconEpisode(id)};
+ return null;
+}
+
+function chooseBeaconPlan(){
+ showRematchPanel('One shard, two promises','Mara wants a ward for town. Iven wants to light the road to the missing patrol.',[
+  {label:'Help Mara build the ward',detail:'Protect Beacon Town and shield the beacon in Part III.',action:()=>setBeaconPlan('ward')},
+  {label:'Help Iven open the patrol road',detail:'Bring the patrol home to construct a route into the Keeper’s chamber.',action:()=>setBeaconPlan('patrol')}
+ ],openStoryTravel);
+ storyChapter.textContent='Beacon Town';
+}
+function setBeaconPlan(plan){
+ beaconProgress().plan=plan;
+ saveStoryCheckpoint();
+ enterStoryTown(true);
+ showStoryScene('Beacon Town','The shard finds a home',[
+  plan==='ward'?['Mara','The ward is up. When the last light needs holding, I’ll be there.']:
+   ['Iven','The road is open. The patrol’s bringing engineering gear home for the final chamber.']
+ ]);
+}
+
+function launchBeaconEpisode(id){
+ const {name,speaker,brief}=beaconEpisodes[id-1];
+ const rivals=[['Sable','First one to the far bank gets to tell the bridgewright who saved them.'],
+  ['Sable',beaconProgress().wonRace?'You beat me to the bridge. I got here first, and now the storm has me pinned.':'I got to the bridge first. This time I could use some help.'],
+  ['Mara',beaconProgress().helpedSable?'Sable owes you a favor and is already at the gate.':'The watch can hold the road while you tend the beacon.']];
+ if(id<3)rivals[id-1].push(shardRival);
+ showStoryScene('Beacon Town',name,[[speaker,brief],rivals[id-1]],()=>startBeaconEpisode(id));
+}
+
+function startBeaconEpisode(id){
+ const width=id===1?1150:id===2?960:960;
+ world=id===1?1:id===2?2:5;
+ level=id===2?2:1;
+ beaconEpisode={id,time:0,phase:'start',rivalX:105,carrier:610,bells:0,warning:0,strikeX:0,
+  strikeTimer:1.8,wave:0,nextWave:.6,charge:0,done:false};
+ enterGroundedStage('storyEvent',width,68);
+ if(id===1){
+  platforms=[{x:0,y:groundY,w:324,h:90},{x:528,y:groundY,w:622,h:90},
+   {x:335,y:408,w:100,h:22,bridge:true},{x:451,y:383,w:105,h:22,bridge:true}];
+  enemies=[missionGuard(763,'sword',4,660,910),missionGuard(920,'bow',4,855,1050)];
+ }else if(id===2){
+  platforms.push(...[[235,382,150],[409,307,145],[586,229,150]].map(([x,y,w])=>({x,y,w,h:22})));
+  beaconEpisode.tower=[[306,382],[480,307],[657,229]];
+ }else{
+  platforms.push({x:220,y:374,w:155,h:22},{x:597,y:365,w:151,h:22});
+  beaconEpisode.charge=beaconProgress().plan==='ward'?4:0;
+ }
+ resumeStoryPlay();
+ updateHud();
+}
+function beaconEpisodeAction(x){
+ const run=beaconEpisode;
+ if(!run)return null;
+ if(run.id===2&&run.bells<3){
+  const [bx,by]=run.tower[run.bells];
+  if(Math.abs(x-bx)<63&&Math.abs(player.y+player.h-by)<13)return {label:'Ring bell '+(run.bells+1),action:()=>{
+   run.bells++;burst(bx,by-25,'#ffeabd',13);
+  }};
+ }
+ if(run.id===2&&!beaconProgress().rivalChoice&&Math.abs(x-175)<57&&player.y+player.h>groundY-30){
+  return {label:'Speak to Sable',action:()=>{
+   showRematchPanel('Sable under the tower','A fallen spar has pinned Sable. Stop to lift it, or use the lull to climb.',[
+    {label:'Free Sable',detail:'Sable will help you defend the beacon.',action:()=>settleSable(true)},
+    {label:'Head for the bells',detail:'Use the clear weather to start climbing.',action:()=>settleSable(false)}
+   ],resumeStoryPlay);
+   storyChapter.textContent='Bells in the Storm';
+  }};
+ }
+ return null;
+}
+function settleSable(help){
+ const progress=beaconProgress();
+ progress.helpedSable=help;progress.rivalChoice=true;
+ saveStoryCheckpoint();
+ if(help)beaconEpisode.strikeTimer=3;
+ resumeStoryPlay();
+}
+function finishBeaconEpisode(){
+ const {id}=beaconEpisode;
+ beaconEpisode=null;
+ const progress=beaconProgress();
+ progress.completed.add(id);
+ saveStoryCheckpoint();
+ enterStoryTown(true);
+ const closing=[
+  ['Iven','The bridgewright has reopened the workshop. There’s a shortcut across the roof now, and we can send a crew to the Keeper.'],
+  ['Mara','All three bells answered. The storm tower is lit again.'],
+  ['Iven','The townspeople kept the gate standing. Our last light is burning.']
+ ];
+ showStoryScene('Beacon Town',beaconEpisodes[id-1].name+' complete',[closing[id-1]],id===1?chooseBeaconPlan:null);
+}
+function updateBeaconEpisode(p,dt){
+ const run=beaconEpisode;
+ if(!run)return;
+ run.time+=dt;
+ const x=p.x+p.w/2;
+ if(run.id===1){
+  if(run.phase==='start'){
+   run.rivalX=Math.min(610,run.rivalX+139*dt);
+   if(x>587){
+    beaconProgress().wonRace=run.rivalX<606;
+    run.phase='escort';burst(610,groundY-25,'#d7f4cc',10);
+   }
+  }
+  if(run.phase==='escort'&&Math.abs(x-run.carrier)<154&&!enemies.some(e=>e.hp>0&&Math.abs(e.x-run.carrier)<100))
+   run.carrier=Math.min(1010,run.carrier+112*dt);
+  if(run.carrier>=1005&&x>1020)finishBeaconEpisode();
+ }else if(run.id===2){
+  if(run.bells>=3){finishBeaconEpisode();return}
+  if(run.warning>0){
+   run.warning-=dt;
+   if(run.warning<=0){
+    burst(run.strikeX,p.y+20,'#ffeeaf',12);
+    if(Math.abs(x-run.strikeX)<26)damage(true,run.strikeX);
+   }
+  }else if((run.strikeTimer-=dt)<=0){
+   run.strikeX=x;run.warning=.76;run.strikeTimer=2.2;
+  }
+ }else{
+  const waves=beaconProgress().helpedSable?2:3;
+  run.nextWave-=dt;
+  if(run.wave<waves&&run.nextWave<=0&&!enemies.some(e=>e.hp>0)){
+   enemies.push(missionGuard(180,'sword',4,155,465),missionGuard(765,run.wave%2?'staff':'bow',4,510,885));
+   run.wave++;run.nextWave=4;
+  }
+  if(Math.abs(x-480)<95&&!enemies.some(e=>e.hp>0&&Math.abs(e.x-480)<185))run.charge+=dt;
+  if(run.wave===waves&&!enemies.some(e=>e.hp>0)&&run.charge>=12)finishBeaconEpisode();
+ }
+ if(beaconEpisode&&gameState==='playing')updateHud();
+}
+
+function drawBeaconEpisode(){
+ const run=beaconEpisode;
+ if(!run)return;
+ if(run.id===1){
+  const x=run.phase==='start'?run.rivalX:run.carrier;
+  const y=run.phase==='start'&&x>320&&x<535?groundY-58:groundY;
+  drawTownsperson({...run.phase==='start'?shardRival:bridgewright,x,y,height:.82,width:.86});
+ }else if(run.id===2){
+  if(!beaconProgress().rivalChoice)drawTownsperson({...shardRival,height:.82,width:.86});
+  for(const [i,[x,y]] of run.tower.entries()){
+   const color=i<run.bells?'#aaf8d5':'#e7c27c';
+   actorPlate([[x-13,y-9],[x-7,y-30],[x+7,y-30],[x+13,y-9]],color,'#283853',2);
+   drawPrism(x,y-8,3,4,color,'#58466a');
+  }
+  if(run.warning>0){
+   const x=run.strikeX;
+   ctx.fillStyle='#ffcf7242';ctx.fillRect(x-26,0,52,groundY);
+   enamelLine(ctx,[[x-26,groundY],[x-26,0],[x+26,0],[x+26,groundY]],'#ffd47f',2);
+  }
+ }else{
+  drawStoryLantern(480,groundY-83,run.charge>=12);
+  drawObjectiveSeal(480,groundY-49,'#c1ffda',1.25,run.time);
+  drawHubLabel(480,groundY-118,'Beacon · '+Math.min(100,Math.floor(run.charge/12*100))+'%');
+  for(const x of [87,877])drawStoryLantern(x,groundY-66,true);
+ }
+}
+
+function drawBeaconRepairs(){
+ if(!storyProgress)return;
+ const progress=beaconProgress();
+ const restored=storyProgress.routes.reduce((sum,routes)=>sum+routes.size,0);
+ const lit=[1,2,3].map(id=>progress.completed.has(id));
+ if(lit[0])drawTownsperson(bridgewright);
+ for(let i=0;i<Math.min(6,restored);i++){
+  const x=470+175*i;
+  if(x>=camera-50&&x<=camera+W+50)drawPrism(x,groundY-112,4,6,'#ffedb1','#846369');
+ }
+ for(const [i,x] of [1050,785,1490].entries()){
+  if(x<camera-90||x>camera+W+90)continue;
+  if(lit[i]){
+   drawStoryLantern(x,groundY-56,true);
+   enamelLine(ctx,[[x-36,groundY-46],[x+35,groundY-46]],'#e3b977',2);
+   drawHubLabel(x,groundY-80,['Workshop open','Storm bell relit','Beacon watch'][i]);
+  }else if(i===0){
+   actorPlate([[x-22,groundY],[x-22,groundY-43],[x+21,groundY-43],[x+21,groundY]],'#29374a','#192536');
+   enamelLine(ctx,[[x-22,groundY-39],[x+21,groundY-5]],'#ae856c',4);
+  }
+ }
+ if(progress.plan)drawStoryLantern(progress.plan==='ward'?1014:1330,groundY-75,true);
+}
+
+function prepareBeaconFinale(){
+ const progress=beaconProgress(),lines=[];
+ if(progress.completed.has(1)){
+  platforms.push({x:arena.left+164,y:groundY-80,w:133,h:22,bossWalkway:true});
+  lines.push(['Iven','The bridgewright fitted a raised walkway. Use it to cross above the Keeper’s sweeps.']);
+ }
+ if(progress.plan==='patrol'){
+  platforms.push({x:arena.left+355,y:groundY-96,w:118,h:21,bossWalkway:true});
+  lines.push(['Iven','The patrol opened a second high route beside the core.']);
+ }
+ if(progress.plan==='ward'||progress.completed.has(3)){
+  player.ultimateCharge=Math.max(player.ultimateCharge,progress.completed.has(3)?100:50);
+  lines.push(['Mara','The beacon is holding. Its charge is yours to use.']);
+ }
+ if(progress.helpedSable){
+  const x=arena.left+115;
+  decoys.push({x,y:groundY-player.h,dir:1,groundRoll:false,life:.9,max:.9});
+  lines.push(['Sable','You stopped for me at the tower. I’ve drawn the Keeper’s eye. Make the first strike count.',shardRival]);
+  boss.attackTimer+=1.5;
+ }
+ return lines;
+}
+
 function readStoryIds(ids,max){
  return new Set(Array.isArray(ids)?ids.filter(id=>Number.isInteger(id)&&id>=1&&id<=max):[]);
 }
@@ -921,8 +1164,8 @@ function loadStoryCheckpoint(){
   const savedVisitorRegion=checkpoint.visitorRegion;
   const visitorRegion=Number.isInteger(savedVisitorRegion)&&routes[savedVisitorRegion-1]?.has(2)?savedVisitorRegion:0;
   const expeditions=readStoryIds(checkpoint.expeditions,storyRegions.length);
-   if(!checkpoint.fishing&&!checkpoint.saga&&!answeredAlarm&&!restored.size&&!expeditions.size&&!readStoryIds(checkpoint.sideQuests,storyRegions.length).size&&!routes.some(route=>route.size))return null;
-  return {restored,routes,answeredAlarm,visitorRegion,saga:loadSaga(checkpoint.saga,restored),rumors:readStoryIds(checkpoint.rumors,storyRegions.length),expeditions,sideQuests:readStoryIds(checkpoint.sideQuests,storyRegions.length),visitors:visitorRegion?makeTownVisitors(visitorRegion):[]};
+   if(!checkpoint.beacon&&!checkpoint.fishing&&!checkpoint.saga&&!answeredAlarm&&!restored.size&&!expeditions.size&&!readStoryIds(checkpoint.sideQuests,storyRegions.length).size&&!routes.some(route=>route.size))return null;
+  return {restored,routes,answeredAlarm,visitorRegion,beacon:readBeaconEpisodes(checkpoint.beacon),saga:loadSaga(checkpoint.saga,restored),rumors:readStoryIds(checkpoint.rumors,storyRegions.length),expeditions,sideQuests:readStoryIds(checkpoint.sideQuests,storyRegions.length),visitors:visitorRegion?makeTownVisitors(visitorRegion):[]};
  }catch{return null}
 }
 function saveStoryCheckpoint(){
@@ -936,6 +1179,7 @@ function saveStoryCheckpoint(){
    ...(storyProgress.rumors?.size?{rumors:[...storyProgress.rumors]}:{}),
    ...(storyProgress.expeditions?.size?{expeditions:[...storyProgress.expeditions]}:{}),
     ...(storyProgress.sideQuests?.size?{sideQuests:[...storyProgress.sideQuests]}:{}),
+   ...(storyProgress.beacon?{beacon:{...storyProgress.beacon,completed:[...storyProgress.beacon.completed]}}:{}),
    ...encodeSaga(storyProgress.saga)
   }));
  }catch{}
@@ -966,9 +1210,13 @@ function finishTownAlarm(){
 }
 
 function enterStoryTown(returning=false){
+ beaconEpisode=null;
  enterGroundedStage('town',townLakeEnd,returning?1120:155);
  platforms[0].w=townShore;
  platforms.push({x:townShore,y:groundY,w:townDockEnd-townShore,h:10,townDock:true});
+ if(storyProgress&&beaconProgress().completed.has(1)){
+  platforms.push({x:989,y:389,w:104,h:18,bridge:true},{x:1115,y:330,w:129,h:18,bridge:true});
+ }
 }
 function enterStoryCamp(region){
  world=region;
@@ -1277,6 +1525,11 @@ function nearbyStoryStop(){
   if(Math.abs(x-room.hatch)<68)return {label:'Inspect the old entrance',action:()=>enterSecret(room)};
  }
  if(stage==='storyMission')return missionStop();
+ if(stage==='storyEvent')return beaconEpisodeAction(x);
+ if(stage==='town'){
+  const episode=beaconTownAction(x);
+  if(episode)return episode;
+ }
  if(!inStoryHub())return null;
  const stops=stage==='town'?(storyProgress?.answeredAlarm?townStops:[townAlarm,...townStops]):campStops;
  let nearest=null, distance=100;
@@ -1699,6 +1952,9 @@ function openStoryTravel(){
   'Secure the operation here to open the guardian’s chamber.';
  travelTown.classList.toggle('hidden',inTown);
  if(inTown){
+  const borough=beaconProgress(),episode=nextBeaconEpisode();
+  if(borough.completed.has(1)&&!borough.plan)firstOption=addTravelOption('Mara and Iven','Decide where to use the recovered shard',true,chooseBeaconPlan);
+  else if(episode)firstOption=addTravelOption(beaconEpisodes[episode-1].name,'Beacon Town · Part '+episode+' mission',true,()=>launchBeaconEpisode(episode));
   storyRegions.forEach((name,index)=>{
    const region=index+1,done=restored.has(region),locked=!player.creatorMode&&region===5&&restored.size<4,secret=canVisitSecret(region),expedition=hasExpedition(region);
    const operation=saga.sectors[act-1][index],unfinished=operation<sagaSectorCount;
@@ -1741,7 +1997,10 @@ function openStoryTravel(){
     startFinalBoss();
     boss.name='The Last Keeper';boss.sagaFinal=true;
     camera=worldW-W;
-    showStoryScene(part.title,boss.name,[['The Champion','This is the last door. Show the core the same resolve you showed the guardians.']]);
+    const allies=prepareBeaconFinale();
+    showStoryScene(part.title,boss.name,[
+     ...allies,['The Champion','This is the last door. Show the core the same resolve you showed the guardians.']
+    ]);
    }else enterBossLevel();
   });
   firstOption=firstOption||guardian;
@@ -3313,6 +3572,19 @@ function chakramInFlight(){
 }
 function updateWeaponHud(){if(!player||inStoryHub()||stage==='gravityVault')return;const weapon=player.weapon,chakram=weapon==='chakram'&&shots.find(shot=>shot.type==='chakram'&&shot.life>0),key=weapon==='staff'?'staff':weapon==='bow'?'bow':weapon==='chakram'?'chakram':'sword',label=weapon==='staff'?'MAGMAHEART SURGE':weapon==='bow'?'GLACIERFANG VOLLEY':weapon==='chakram'?'ASTRAL UNDERFLOW':'RIPTIDE CROSSCURRENT',cooldown=player.abilityCooldowns?.[key]||0;const base=weapon==='sword'?`RIPTIDE KATANA [1]${player.swordCooldown>0?` · ${player.swordCooldown.toFixed(1)}s`:''}${player.ultimateSword?' · ULTIMATE':''}`:weapon==='chakram'?`TIDE OF THE STARS [4]${chakram?(chakram.returning?' · RETURNING':' · IN FLIGHT'):player.chakramCooldown>0?` · ${player.chakramCooldown.toFixed(1)}s`:''}`:weapon==='bow'?`FROSTFANG BOW [2] · ∞${player.bowCooldown>0?` · RELOADING ${Math.ceil(player.bowCooldown)}s`:''}`:`UNDERGROUND FLAME STAFF [3]${player.staffCooldown>0?` · RECHARGING ${Math.ceil(player.staffCooldown)}s`:''}`;const finish=unlockedWeaponFinish(weapon);const text=`${base}${finish?` · ${finish.finish.toUpperCase()} ×1.25`:''} · BURST ${Math.floor(player.ultimateCharge||0)}% · E ${label} ${cooldown>0?`${cooldown.toFixed(1)}s`:'READY'} · Q DASH ${player.dashCooldown>0?`${player.dashCooldown.toFixed(1)}s`:'READY'}${player.counterTimer>0?` · COUNTER +50% ${player.counterTimer.toFixed(1)}s`:''}`;if(weaponEl.textContent!==text)weaponEl.textContent=text}
 function updateHud(){
+ if(stage==='storyEvent'&&beaconEpisode){
+  const run=beaconEpisode;
+  brandEl.textContent='BEACON TOWN STORY';
+  scoreEl.textContent=run.id===2?run.bells:run.id===3?Math.min(100,Math.floor(run.charge/12*100)):run.phase==='start'?0:Math.min(100,Math.floor((run.carrier-610)/4));
+  scoreLabelEl.textContent=run.id===2?'／ 3 BELLS':'%';
+  progressEl.textContent=beaconEpisodes[run.id-1].name.toUpperCase();
+  abilityEl.textContent=run.id===1?(run.phase==='start'?'RACE SABLE TO THE FAR BANK':'ESCORT THE BRIDGEWRIGHT · STAY CLOSE'):
+   run.id===2?'CLIMB THE TOWER AND RING EACH BELL':'HOLD THE BEACON AND CLEAR THE PATROLS';
+  healthFillEl.style.width=(player.hp/player.maxHp*100)+'%';
+  healthTextEl.textContent=player.hp+' / '+player.maxHp;
+  updateWeaponHud();
+  return;
+ }
  if(stage==='campaignGauntlet'&&ironfallGauntlet){
   brandEl.textContent='IRONFALL GAUNTLET';
   scoreEl.textContent=ironfallGauntlet.marks.filter(Boolean).length;
@@ -3432,7 +3704,7 @@ function pauseGame(){
  deviceChoice.classList.add('hidden');
  deviceChoice.setAttribute('aria-hidden','true');
  storyQuit.classList.toggle('hidden',gameMode==='campaign'||gameMode==='tutorial');
- storyQuit.textContent=stage==='storyMission'||stage==='storyExpedition'||stage==='storySaga'?'Return to field camp':'Return to title';
+ storyQuit.textContent=stage==='storyEvent'?'Return to Beacon Town':stage==='storyMission'||stage==='storyExpedition'||stage==='storySaga'?'Return to field camp':'Return to title';
  gameNote.textContent='';
  overlay.classList.remove('hidden');
  startBtn.focus({preventScroll:true});
@@ -4720,7 +4992,7 @@ function enterBossPortal(){if(gameMode==='story'&&boss?.sagaFinal&&boss.portalAc
   return;
  }
  if(world>=5){saveProgress();finish('won');return}saveProgress();world++;level=1;score=0;boss=null;arena=null;stage='causeway';player.hp=player.maxHp;player.regenTimer=0;player.x=80;player.y=groundY-player.h;player.vx=0;player.vy=0;player.face=1;player.onGround=false;player.jumps=0;player.doubleJumpTimer=0;player.dropThrough=0;player.dropPlatformY=null;player.lastSafeX=player.x;player.lastSafeY=player.y;player.invuln=1.5;loadCourse(level);storeCampaignCheckpoint();updateHud();return}if(stage==='castle'){if(arenaPortalOpen())startFinalBoss();return}if(boss&&boss.finalBoss){finish('won');return}if(level>=3){startCastle();return}nextCourse()}
-function resetJourneyPrompt(){requestedCampaignContinue=false;ironfallGauntlet=null;campaignReplay=null;requestedCampaignReplay=null;campaignRoute=null;gravityVault=null;gameEl.classList.remove('gravity-mode');riftRun=null;sagaSector=null;storyExpedition=null;rematch=null;practice=null;storySecret=null;for(const button of arcadeButtons)button.classList.remove('hidden');endlessRun=null;endlessRetryDevice=null;endlessStart.textContent='Endless';endlessStart.classList.remove('hidden');tutorialStart.classList.remove('hidden');storyStart.classList.remove('hidden');storyQuit.classList.add('hidden');requestedMode='campaign';gameMode='campaign';tutorial=null;storyProgress=null;storyMission=null;storyAction.classList.add('hidden');window.shardboundDeviceStarting=false;selectedDevice=null;gameEl.dataset.device='pc';gameEl.classList.remove('mobile-mode');overlay.classList.remove('ending');overlay.querySelector('.eyebrow').textContent='The beacon calls';overlay.querySelector('h1').textContent='Shardbound';startBtn.classList.remove('hidden');deviceChoice.classList.add('hidden');deviceChoice.setAttribute('aria-hidden','true');keySummary.classList.remove('hidden');introText.textContent='Ride wind rings, master your weapons, or follow the beacon from town into the wilds.';gameNote.textContent='';startBtn.textContent='Begin journey'}
+function resetJourneyPrompt(){beaconEpisode=null;requestedCampaignContinue=false;ironfallGauntlet=null;campaignReplay=null;requestedCampaignReplay=null;campaignRoute=null;gravityVault=null;gameEl.classList.remove('gravity-mode');riftRun=null;sagaSector=null;storyExpedition=null;rematch=null;practice=null;storySecret=null;for(const button of arcadeButtons)button.classList.remove('hidden');endlessRun=null;endlessRetryDevice=null;endlessStart.textContent='Endless';endlessStart.classList.remove('hidden');tutorialStart.classList.remove('hidden');storyStart.classList.remove('hidden');storyQuit.classList.add('hidden');requestedMode='campaign';gameMode='campaign';tutorial=null;storyProgress=null;storyMission=null;storyAction.classList.add('hidden');window.shardboundDeviceStarting=false;selectedDevice=null;gameEl.dataset.device='pc';gameEl.classList.remove('mobile-mode');overlay.classList.remove('ending');overlay.querySelector('.eyebrow').textContent='The beacon calls';overlay.querySelector('h1').textContent='Shardbound';startBtn.classList.remove('hidden');deviceChoice.classList.add('hidden');deviceChoice.setAttribute('aria-hidden','true');keySummary.classList.remove('hidden');introText.textContent='Ride wind rings, master your weapons, or follow the beacon from town into the wilds.';gameNote.textContent='';startBtn.textContent='Begin journey'}
 function showDeviceChoice(){for(const button of arcadeButtons)button.classList.add('hidden');endlessStart.classList.add('hidden');tutorialStart.classList.add('hidden');storyStart.classList.add('hidden');introText.textContent='Choose how you want to play.';keySummary.classList.add('hidden');gameNote.textContent='Choose PC / Laptop or Mobile to start your journey.';startBtn.classList.add('hidden');deviceChoice.classList.remove('hidden');deviceChoice.setAttribute('aria-hidden','false');requestAnimationFrame(()=>{const preferred=window.matchMedia('(max-width: 700px)').matches?mobileStartBtn:pcStartBtn;preferred.focus({preventScroll:true})})}
 function beginJourney(e){if(e)e.preventDefault();if(gameState==='campaignRetry'){resumeGame();return}if(gameState==='paused'){startGame();return}if(gameState==='playing')return;if(gameState!=='title')resetJourneyPrompt();showDeviceChoice()}
 function chooseDevice(device){selectedDevice=device;gameEl.dataset.device=device;gameEl.classList.toggle('mobile-mode',device==='mobile');try{gameMode=requestedMode;requestedMode='campaign';campaignReplay=requestedCampaignReplay;requestedCampaignReplay=null;
@@ -5099,7 +5371,7 @@ window.addEventListener('keydown',e=>{if(storySaveMenuBack){
  if(e.code==='Escape'){e.preventDefault();if(storyDialogue)closeStoryScene();else resumeStoryPlay()}
  return;
  }if((e.target===storyQuit||e.target===storyAction)&&(e.code==='Enter'||e.code==='Space'))return;
- if(e.code==='KeyF'&&!e.repeat&&gameState==='playing'&&(inStoryHub()||['storyMission','practice','secret'].includes(stage)||campaignCourseAction())){e.preventDefault();interactStoryHub();return}
+ if(e.code==='KeyF'&&!e.repeat&&gameState==='playing'&&(inStoryHub()||['storyMission','storyEvent','practice','secret'].includes(stage)||campaignCourseAction())){e.preventDefault();interactStoryHub();return}
  if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(gameState==='playing')pauseGame();else if(gameState==='paused')resumeGame();return}const onStartControl=e.target instanceof Element&&e.target.closest('#start,#pcStart,#mobileStart,#tutorialStart,#storyStart,#endlessStart,#rematchStart,#practiceStart,#riftStart,#gravityStart,#campaignReplayStart');if((e.target===tutorialDismiss||e.target===tutorialSkip)&&(e.code==='Enter'||e.code==='Space'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)&&!(e.code==='Space'&&onStartControl))e.preventDefault();pressKey(e.code);if((gameState==='title'||gameState==='won'||gameState==='lost')&&(e.code==='Enter'||e.code==='Space')&&!onStartControl){e.preventDefault();beginJourney();return}if(!e.repeat&&(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'))tryJump();if(gameState==='playing'&&!e.repeat&&e.code==='KeyG'&&!['endless','rematch','practice','gravity'].includes(gameMode)&&stage!=='secret')toggleCreatorMode();if(!e.repeat&&e.code==='Digit1')selectWeapon('sword');if(!e.repeat&&e.code==='Digit2')selectWeapon('bow');if(!e.repeat&&e.code==='Digit3')selectWeapon('staff');if(!e.repeat&&e.code==='Digit4')selectWeapon('chakram');if((e.code==='KeyS'||e.code==='ArrowDown')&&!e.repeat&&!inWater())tryDrop();if(e.code==='KeyE'&&!e.repeat)specialAbility();if(e.code==='KeyQ'&&!e.repeat)tryDash();if(e.code==='KeyV'&&!e.repeat)requestGravityFlip();if(e.code==='KeyR'&&!e.repeat)shardBurst()});
 window.addEventListener('keyup',e=>{
  keys[e.code]=false;
@@ -6189,6 +6461,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
  if(rematch)updateHud();
  if(stage==='storyExpedition'&&storyExpedition){tickStoryExpedition(dt);if(gameState!=='playing')return}
  if(stage==='storySaga'&&sagaSector){tickSagaSector(dt);if(gameState!=='playing')return}
+ if(stage==='storyEvent'&&beaconEpisode){updateBeaconEpisode(p,dt);if(gameState!=='playing')return}
  if(stage==='practice')updatePractice(dt);
  if(stage==='endless')updateEndlessWave(dt);
  if(riftRun&&gameState==='playing')tickRiftRun(dt);
@@ -6652,6 +6925,7 @@ function drawStoryHub(){
   }
   drawTownStalls();
    drawTownFieldBoard();
+   drawBeaconRepairs();
   for(const person of [...townspeople,...(storyProgress?.visitors||[])]){
    if(person.x>=camera-52&&person.x<=camera+W+52)drawTownsperson(person);
   }
@@ -7815,6 +8089,7 @@ function drawWorld(){
  if(stage==='storyMission'&&storyMission)drawStoryMission();
  if(stage==='storyExpedition'&&storyExpedition)drawStoryExpedition();
  if(stage==='storySaga')drawSagaSector();
+ if(stage==='storyEvent')drawBeaconEpisode();
  if(stage==='storyCamp'||stage==='secret')drawSecretEntrance();
  if(stage==='endless'){drawEndlessObjective();drawEndlessReinforcements()}
  if(stage==='rift'&&riftRun)drawRiftSeals();
