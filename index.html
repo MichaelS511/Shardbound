@@ -9907,6 +9907,8 @@ function drawPlayer(){
  const ink='#101927';
  ctx.save();ctx.translate(x,y);
  const breastplate=knightArmorMetal('astral',8,15,26,40);
+ const swordProgress=p.weapon==='sword'&&p.swing>0&&p.swingDuration>0?1-p.swing/p.swingDuration:null;
+ const astralGlow=swordProgress===null?0:Math.sin(Math.PI*Math.max(0,Math.min(1,swordProgress)));
  const brass=enamelGradient(ctx,7,10,27,35,[[0,'#fff1ba'],[.24,'#e3bb77'],[.54,'#7e514b'],[.76,'#c08959'],[1,'#51404b']]);
  for(let leg=0;leg<2;leg++){
   const phase=(p.gaitPhase||0)+leg*Math.PI;
@@ -9925,6 +9927,9 @@ function drawPlayer(){
   knightArmorMetal('astral',10,36,22,48),ink,1.15);
  enamelLine(ctx,[[10,39],[16,45],[20,40]],'#d9aaff',1.35);
  drawPrism(16,40.5,1.75,2.8,'#f3d6ff','#5a3296');
+ if(astralGlow){
+  drawPrism(16,40.5,2.1,3.2,'#e3a0ff','#8427d4',astralGlow);
+ }
  for(const side of [-1,1]){
   ctx.save();ctx.translate(16,0);ctx.scale(side,1);
   actorPlate([[1,17],[6,16],[11,19],[9,25],[4,29],[2,26]],'#56548b',ink,.8);
@@ -9952,10 +9957,23 @@ function drawPlayer(){
  actorPlate([[13,17],[22,19],[23,23],[19,28],[14,30],[7,24],[8,20]],'#39235f',ink,.85);
  enamelLine(ctx,[[7,22],[9,18],[13,17],[18,18]],'#e5abff',1.45);
  drawKnightAstralSeal(ctx,13.6,23,1.28,coreColor,animTime*2.8);
+ if(astralGlow){
+  ctx.save();
+  ctx.globalAlpha*=astralGlow;
+  const bloom=ctx.createRadialGradient(13.6,23,1,13.6,23,15);
+  bloom.addColorStop(0,'#e8acffb8');
+  bloom.addColorStop(.45,'#ae50ef8c');
+  bloom.addColorStop(1,'#8837e700');
+  ctx.fillStyle=bloom;
+  ctx.fillRect(-1.4,8,30,30);
+  enamelLine(ctx,[[7,22],[9,18],[13,17],[21,19],[23,23],[19,28],[14,30],[8,25]],'#e8a8ff',1.65);
+  drawPrism(13.6,23,3.25,5.3,'#f6d4ff','#a655e5');
+  ctx.restore();
+ }
  drawKnightHelm();
  ctx.restore();
  // A brief pale crescent makes each blade swing easy to read without a heavy glow.
- if(p.weapon==='sword'&&p.swing>0){const progress=1-p.swing/p.swingDuration,essenceColors={fire:'#ffae72',grass:'#c9ee91',frost:'#c1f5ff',steel:'#edf4f5',physics:'#dfc8ff'},slashColor=p.essences.length?essenceColors[['fire','grass','frost','steel','physics'][p.essences.length-1]]:'#9e6cff',fade=Math.sin(Math.PI*Math.max(0,Math.min(1,(progress-.12)/.72)));if(progress>.16&&progress<.86&&fade>.01){const angle=-.72+swordSwingOffset(p.swing,p.swingDuration),trailEnd=Math.min(.76,angle+.78),slashRadius=p.swingDamageMultiplier>1?78:65;ctx.save();ctx.translate(x+25,y+25);for(const side of [1,-1]){ctx.save();ctx.scale(side,side);const mid=(angle+trailEnd)*.5,outerA={x:Math.cos(angle)*54,y:Math.sin(angle)*54},outerB={x:Math.cos(trailEnd)*slashRadius,y:Math.sin(trailEnd)*slashRadius},innerB={x:Math.cos(trailEnd-.18)*48,y:Math.sin(trailEnd-.18)*48},innerA={x:Math.cos(angle+.16)*42,y:Math.sin(angle+.16)*42};ctx.globalAlpha=(side===1?.39:.29)*fade;ctx.fillStyle=slashColor;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.quadraticCurveTo(Math.cos(trailEnd-.05)*58,Math.sin(trailEnd-.05)*58,innerB.x,innerB.y);ctx.quadraticCurveTo(Math.cos(mid)*52,Math.sin(mid)*52,innerA.x,innerA.y);ctx.quadraticCurveTo(Math.cos(angle-.04)*50,Math.sin(angle-.04)*50,outerA.x,outerA.y);ctx.closePath();ctx.fill();ctx.globalAlpha=.78*fade;ctx.strokeStyle='#d5f5ff';ctx.lineCap='round';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.stroke();ctx.restore()}ctx.restore()}}
+ if(swordProgress!==null){const progress=swordProgress,essenceColors={fire:'#ffae72',grass:'#c9ee91',frost:'#c1f5ff',steel:'#edf4f5',physics:'#dfc8ff'},slashColor=p.essences.length?essenceColors[['fire','grass','frost','steel','physics'][p.essences.length-1]]:'#9e6cff',fade=Math.sin(Math.PI*Math.max(0,Math.min(1,(progress-.12)/.72)));if(progress>.16&&progress<.86&&fade>.01){const angle=-.72+swordSwingOffset(p.swing,p.swingDuration),trailEnd=Math.min(.76,angle+.78),slashRadius=p.swingDamageMultiplier>1?78:65;ctx.save();ctx.translate(x+25,y+25);for(const side of [1,-1]){ctx.save();ctx.scale(side,side);const mid=(angle+trailEnd)*.5,outerA={x:Math.cos(angle)*54,y:Math.sin(angle)*54},outerB={x:Math.cos(trailEnd)*slashRadius,y:Math.sin(trailEnd)*slashRadius},innerB={x:Math.cos(trailEnd-.18)*48,y:Math.sin(trailEnd-.18)*48},innerA={x:Math.cos(angle+.16)*42,y:Math.sin(angle+.16)*42};ctx.globalAlpha=(side===1?.39:.29)*fade;ctx.fillStyle=slashColor;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.quadraticCurveTo(Math.cos(trailEnd-.05)*58,Math.sin(trailEnd-.05)*58,innerB.x,innerB.y);ctx.quadraticCurveTo(Math.cos(mid)*52,Math.sin(mid)*52,innerA.x,innerA.y);ctx.quadraticCurveTo(Math.cos(angle-.04)*50,Math.sin(angle-.04)*50,outerA.x,outerA.y);ctx.closePath();ctx.fill();ctx.globalAlpha=.78*fade;ctx.strokeStyle='#d5f5ff';ctx.lineCap='round';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.stroke();ctx.restore()}ctx.restore()}}
  // Newly drawn weapon silhouettes are rendered over the hand and follow facing/aim.
  drawEquippedWeapon(p,x,y,worldX,worldY);
  const flash=Math.max((p.weaponSwapTimer||0)/.34,(p.hitFlash||0)/.24);
