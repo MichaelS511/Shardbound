@@ -8122,7 +8122,33 @@ function drawKnightAstralSeal(c,x,y,size,coreColor='#f4d8ff',orbit=0){
  c.restore();
 }
 
-function drawKnightHelm(c=ctx){
+const knightArmorBloom={
+ water:['#90ffee','#12d9c3'],
+ fire:['#ffe2a1','#ff630f'],
+ ice:['#e0f6ff','#468fff'],
+ astral:['#e8acff','#ae50ef']
+};
+
+function drawKnightArmorBloom(c,x,y,radius,strength,element){
+ const [light,halo]=knightArmorBloom[element];
+ c.save();
+ c.globalAlpha*=strength;
+ const bloom=c.createRadialGradient(x,y,1,x,y,radius);
+ bloom.addColorStop(0,light+'b8');
+ bloom.addColorStop(.45,halo+'8c');
+ bloom.addColorStop(1,halo+'00');
+ c.fillStyle=bloom;
+ c.fillRect(x-radius,y-radius,radius*2,radius*2);
+ c.restore();
+}
+
+function knightAttackGlow(animation){
+ if(!(animation?.time>0&&animation.max>0))return 0;
+ const remaining=Math.min(1,animation.time/animation.max);
+ return Math.sin(Math.PI*remaining)*.78+remaining*.22;
+}
+
+function drawKnightHelm(c=ctx,iceGlow=0){
  const ink='#101927';
  const shell=knightArmorMetal('ice',8,0,31,20,c);
  const crest=enamelGradient(c,2,-14,24,5,[[0,'#a7dcff'],[.37,'#ffffff'],[.67,'#a8e5ff'],[1,'#4d84c6']]);
@@ -8140,9 +8166,16 @@ function drawKnightHelm(c=ctx){
  enamelLine(c,[[12,13],[15,16],[19,17],[25,14]],'#cdfaff',.75);
  for(const x of [19,22,25])enamelLine(c,[[x,12.5],[x-1.3,14.2]],'#182f3b',.79);
  enamelInlay(c,8.8,9.5,1.45,'#ebd797','#526870');
+ if(iceGlow){
+  drawKnightArmorBloom(c,11,-6,12,iceGlow,'ice');
+  c.save();c.globalAlpha*=iceGlow;
+  enamelLine(c,[[-6,-9],[5,-6],[13,-10],[21,-18]],'#d6f3ff',2.4);
+  enamelLine(c,[[11,16],[18,18],[23,15],[28,12]],'#9bcaff',1.7);
+  c.restore();
+ }
 }
 
-function drawKnightMantle(x,y,flap,t){
+function drawKnightMantle(x,y,flap,t,waterGlow){
  const stride=Math.min(1,Math.abs(player.vx)/165);
  const tail=24+stride*15+flap;
  ctx.save();ctx.translate(x+12,y+15);ctx.lineJoin='round';
@@ -8162,6 +8195,11 @@ function drawKnightMantle(x,y,flap,t){
  ctx.bezierCurveTo(-tail*.4,9-ripple,-tail*.49,20+ripple,-tail-5,18);
  ctx.strokeStyle='#153754';ctx.lineWidth=4;ctx.stroke();
  ctx.strokeStyle='#49f0d1';ctx.lineWidth=2.25;ctx.stroke();
+ if(waterGlow){
+  ctx.save();ctx.globalAlpha*=waterGlow;
+  ctx.strokeStyle='#a9fff1';ctx.lineWidth=3.1;ctx.stroke();
+  ctx.restore();
+ }
  ctx.strokeStyle='#b4ffe5';ctx.lineWidth=1.2;
  ctx.beginPath();ctx.moveTo(-tail*.44,19);
  ctx.quadraticCurveTo(-tail*.64,25-ripple,-tail*.91,25+ripple);ctx.stroke();
@@ -9902,8 +9940,16 @@ function drawPlayer(){
  }
  let p=player;let x=p.x,y=p.y;const worldX=x,worldY=y;drawDashTrail(p);const dropT=p.dropAnim>0?1-p.dropAnim/.48:0,dropPose=p.dropAnim>0?Math.sin(Math.PI*Math.max(0,Math.min(1,dropT))):0;if(p.dropAnim>0){ctx.save();ctx.globalAlpha=(1-dropT)*.82;ctx.strokeStyle='#fff0b5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+7,p.dropPlatformY-2);ctx.quadraticCurveTo(x+11,p.dropPlatformY-10-dropPose*5,x+14,p.dropPlatformY-5);ctx.moveTo(x+22,p.dropPlatformY-2);ctx.quadraticCurveTo(x+18,p.dropPlatformY-12-dropPose*4,x+17,p.dropPlatformY-5);ctx.stroke();ctx.fillStyle='#f5d889';for(let i=0;i<3;i++){const dx=(i-1)*8+Math.sin(dropT*14+i)*3;ctx.beginPath();ctx.arc(x+15+dx,p.dropPlatformY-4-Math.cos(dropT*12+i)*4,1.6,0,Math.PI*2);ctx.fill()}ctx.restore()}if(p.doubleJumpTimer>0){const t=1-p.doubleJumpTimer/.42,r=12+32*t;ctx.save();ctx.translate(x+p.w/2,y+p.h-7);ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle='#65edff';ctx.lineWidth=2.5*(1-t)+.6;ctx.beginPath();ctx.ellipse(0,0,r,r*.28,-.08,Math.PI*.08,Math.PI*1.92);ctx.stroke();ctx.globalAlpha=(1-t)*.45;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,0,r*.72,r*.22,.08,Math.PI,Math.PI*2);ctx.stroke();for(let i=0;i<5;i++){const a=i*Math.PI*2/5-t*3,px=Math.cos(a)*(r+4),py=Math.sin(a)*(r*.32+2);ctx.globalAlpha=(1-t)*.9;ctx.fillStyle='#e7fdff';ctx.beginPath();ctx.moveTo(px,py-3);ctx.lineTo(px+2.2,py);ctx.lineTo(px,py+3);ctx.lineTo(px-2.2,py);ctx.closePath();ctx.fill()}ctx.restore()}ctx.save();ctx.lineJoin='round';ctx.lineCap='round';const animTime=performance.now()/1000,runBlend=Math.min(1,Math.abs(p.vx)/210),gait=Math.sin(p.gaitPhase||0),airTilt=p.dropAnim>0?-.24+dropT*.35:p.onGround?0:Math.max(-.12,Math.min(.12,-p.vy*.00022)),doubleT=p.doubleJumpTimer>0?1-p.doubleJumpTimer/.42:1,doubleSqueeze=p.doubleJumpTimer>0?Math.exp(-doubleT*10):0;ctx.translate(worldX+15,worldY+48);const mirrored=(p.weapon==='sword'&&p.swing>0?p.swingFace:p.face)<0;if(mirrored){ctx.save();ctx.scale(-1,1)}ctx.scale(1.2,1.2);const landT=1-Math.max(0,p.landTimer||0)/.16,landSquash=(p.landTimer||0)>0?Math.sin(landT*Math.PI):0;ctx.scale(1+landSquash*.25+dropPose*.23,1-landSquash*.25-dropPose*.18);ctx.translate(p.onGround?gait*runBlend*1.35:0,p.onGround?-Math.abs(gait)*runBlend*2.05:0);ctx.rotate(p.onGround?gait*runBlend*.052:airTilt);const idleBreath=p.onGround&&Math.abs(p.vx)<18?Math.sin(animTime*3.1)*.03:0;ctx.scale(1+doubleSqueeze*.15+idleBreath,1-doubleSqueeze*.24-idleBreath*.7+(p.doubleJumpTimer>0?Math.sin(doubleT*Math.PI)*.12:0));const swordDrive=p.weapon==='sword'&&p.swing>0?swordSwingLunge(p.swing,p.swingDuration):0;ctx.translate(swordDrive*4.8,-swordDrive*1.8);ctx.rotate(-swordDrive*.085);x=-15;y=-48;
 
+ const abilityKind=p.weapon==='chakram'?'undertow':p.weapon;
+ const attackGlow=Math.max(
+  p.attackAnim?.kind===p.weapon?knightAttackGlow(p.attackAnim):0,
+  p.specialAnim?.kind===abilityKind?knightAttackGlow(p.specialAnim):0
+ );
+ const waterGlow=p.weapon==='chakram'?attackGlow:0;
+ const fireGlow=p.weapon==='staff'?attackGlow:0;
+ const iceGlow=p.weapon==='bow'?attackGlow:0;
  const capeFlap=Math.sin(animTime*12.5)*runBlend*5.8+(p.onGround?0:Math.sin(animTime*5.5)*3.1)+(p.dropAnim>0?dropPose*12.5:0);
- drawKnightMantle(x,y,capeFlap,animTime);
+ drawKnightMantle(x,y,capeFlap,animTime,waterGlow);
  const ink='#101927';
  ctx.save();ctx.translate(x,y);
  const breastplate=knightArmorMetal('astral',8,15,26,40);
@@ -9919,6 +9965,7 @@ function drawPlayer(){
   actorPlate([[-4,0],[3,-2],[4,3],[-1,8+tuck],[-5,5]],leg?'#94c4f1':'#c0eeff',ink,.65);
   actorPlate([[-6,10+tuck],[0,8+tuck],[6,9+tuck],[9,11+tuck],[6,12+tuck],[-6,12+tuck]],brass);
   enamelLine(ctx,[[-2,0],[0,0],[1,3],[-1,5+tuck]],'#f6fdff',1.15);
+  if(iceGlow)drawKnightArmorBloom(ctx,0,3+tuck*.5,8,iceGlow*.8,'ice');
   ctx.restore();
  }
  actorPlate([[5,17],[13,14],[23,15],[28,19],[26,30],[22,37],[16,43],[10,40],[5,31]],breastplate,ink,1.7);
@@ -9943,6 +9990,12 @@ function drawPlayer(){
  ctx.strokeStyle='#a6ffec';ctx.lineWidth=1.75;
  ctx.beginPath();ctx.moveTo(-11,1);ctx.quadraticCurveTo(-7,-3,-3,1);ctx.quadraticCurveTo(1,5,5,1);
  ctx.moveTo(-8,6);ctx.quadraticCurveTo(-5,3,-1,6);ctx.quadraticCurveTo(1,8,4,5);ctx.stroke();
+ if(waterGlow){
+  drawKnightArmorBloom(ctx,-4,2,13,waterGlow,'water');
+  ctx.save();ctx.globalAlpha*=waterGlow;
+  ctx.strokeStyle='#c6fff5';ctx.lineWidth=2.6;ctx.stroke();
+  ctx.restore();
+ }
  ctx.restore();
  actorPlate([[23,13],[29,9],[33,10],[39,7],[37,13],[42,15],[39,22],[33,26],[26,24],[22,19]],
   knightArmorMetal('fire',34,10,31,26),ink,1.6);
@@ -9950,6 +10003,14 @@ function drawPlayer(){
  enamelLine(ctx,[[27,16],[31,14],[33,18],[38,15],[37,19],[34,22]],'#ffdb91',1.8);
  actorPlate([[27,22],[33,22],[36,26],[32,33],[25,32],[22,27]],knightArmorMetal('fire',31,23,28,33),ink,1.25);
  enamelLine(ctx,[[25,27],[28,26],[29,30],[33,26]],'#ffca79',1.45);
+ if(fireGlow){
+  drawKnightArmorBloom(ctx,34,19,14,fireGlow,'fire');
+  drawKnightArmorBloom(ctx,30,28,9,fireGlow*.75,'fire');
+  ctx.save();ctx.globalAlpha*=fireGlow;
+  enamelLine(ctx,[[27,16],[31,14],[33,18],[38,15],[37,19],[34,22]],'#ffe8ab',2.5);
+  enamelLine(ctx,[[25,27],[28,26],[29,30],[33,26]],'#ffde95',2.1);
+  ctx.restore();
+ }
  // The raised crest and lower tasset frame the sword's resting silhouette.
  const coreColor=p.essences.length?['#ffa271','#a1df86','#89eaff','#e4f4f3','#d9b2ff'][Math.min(4,p.essences.length-1)]:'#f7e1ff';
  actorPlate([[13,15],[23,17],[25,22],[21,29],[15,33],[8,29],[5,23],[8,18]],
@@ -9958,19 +10019,14 @@ function drawPlayer(){
  enamelLine(ctx,[[7,22],[9,18],[13,17],[18,18]],'#e5abff',1.45);
  drawKnightAstralSeal(ctx,13.6,23,1.28,coreColor,animTime*2.8);
  if(astralGlow){
+  drawKnightArmorBloom(ctx,13.6,23,15,astralGlow,'astral');
   ctx.save();
   ctx.globalAlpha*=astralGlow;
-  const bloom=ctx.createRadialGradient(13.6,23,1,13.6,23,15);
-  bloom.addColorStop(0,'#e8acffb8');
-  bloom.addColorStop(.45,'#ae50ef8c');
-  bloom.addColorStop(1,'#8837e700');
-  ctx.fillStyle=bloom;
-  ctx.fillRect(-1.4,8,30,30);
   enamelLine(ctx,[[7,22],[9,18],[13,17],[21,19],[23,23],[19,28],[14,30],[8,25]],'#e8a8ff',1.65);
   drawPrism(13.6,23,3.25,5.3,'#f6d4ff','#a655e5');
   ctx.restore();
  }
- drawKnightHelm();
+ drawKnightHelm(ctx,iceGlow);
  ctx.restore();
  // A brief pale crescent makes each blade swing easy to read without a heavy glow.
  if(swordProgress!==null){const progress=swordProgress,essenceColors={fire:'#ffae72',grass:'#c9ee91',frost:'#c1f5ff',steel:'#edf4f5',physics:'#dfc8ff'},slashColor=p.essences.length?essenceColors[['fire','grass','frost','steel','physics'][p.essences.length-1]]:'#9e6cff',fade=Math.sin(Math.PI*Math.max(0,Math.min(1,(progress-.12)/.72)));if(progress>.16&&progress<.86&&fade>.01){const angle=-.72+swordSwingOffset(p.swing,p.swingDuration),trailEnd=Math.min(.76,angle+.78),slashRadius=p.swingDamageMultiplier>1?78:65;ctx.save();ctx.translate(x+25,y+25);for(const side of [1,-1]){ctx.save();ctx.scale(side,side);const mid=(angle+trailEnd)*.5,outerA={x:Math.cos(angle)*54,y:Math.sin(angle)*54},outerB={x:Math.cos(trailEnd)*slashRadius,y:Math.sin(trailEnd)*slashRadius},innerB={x:Math.cos(trailEnd-.18)*48,y:Math.sin(trailEnd-.18)*48},innerA={x:Math.cos(angle+.16)*42,y:Math.sin(angle+.16)*42};ctx.globalAlpha=(side===1?.39:.29)*fade;ctx.fillStyle=slashColor;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.quadraticCurveTo(Math.cos(trailEnd-.05)*58,Math.sin(trailEnd-.05)*58,innerB.x,innerB.y);ctx.quadraticCurveTo(Math.cos(mid)*52,Math.sin(mid)*52,innerA.x,innerA.y);ctx.quadraticCurveTo(Math.cos(angle-.04)*50,Math.sin(angle-.04)*50,outerA.x,outerA.y);ctx.closePath();ctx.fill();ctx.globalAlpha=.78*fade;ctx.strokeStyle='#d5f5ff';ctx.lineCap='round';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(outerA.x,outerA.y);ctx.quadraticCurveTo(Math.cos(mid)*88,Math.sin(mid)*88,outerB.x,outerB.y);ctx.stroke();ctx.restore()}ctx.restore()}}
