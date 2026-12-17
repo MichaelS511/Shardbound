@@ -320,3 +320,121 @@ Playtest priorities
 - Play the tutorial and early Gravity Vault rooms with a mouse and on a
   touch device. Verify that a first-time player discovers all four weapons,
   the difference between a roll and an air dash, and the Vault's flip rule.
+
+09  CHANGELOG
+
+Updates are listed newest first. The short IDs identify GitHub commits.
+This history starts with the first playable build recorded in the repository.
+
+2026-12-16
+
+  Added this changelog to the GDD and made it part of the update process.
+  480a46b  Added the plain-text GDD to the Shardbound GitHub repository.
+
+2026-12-11
+
+  61b9db0  Chakram throws light the Water armor cyan, staff casts light
+           the Fire armor orange, and bow shots light the Ice armor blue.
+           The matching special abilities also trigger these glows.
+  4702ba9  Added a purple pulse to the Astral crest and waist gem during
+           light and heavy sword swings.
+  fe605a3  Raised the Astral crest and added a violet waist gem so the
+           Astral armor remains visible with the sword drawn.
+  572ef07  Made all four armor elements easier to read at gameplay zoom
+           with brighter colors and sharper details.
+  03c7746  Added Water, Fire, Astral, and Ice sections to the knight's
+           armor. Updated the ground roll and Story portrait to match.
+  fc441d2  Added Ironfall's lift and light bridge lessons, recovery ledges,
+           weapon medals in Campaign Replay, and a post-guardian escape.
+  78e9582  Added three Beacon Town episodes and choices that affect the
+           town's preparations for the finale.
+  b900d90  Expanded Campaign routes, added checkpoint saving, and updated
+           the final stretch of the Campaign.
+
+2026-12-10
+
+  2dc943f  Added the Ironfall Gauntlet, replay ghosts for Campaign courses,
+           and drills for individual guardian attacks.
+
+2026-12-07
+
+  f01e8f4  Added dynamic crossing hazards to Campaign courses.
+  f0cfd18  Redrew the player knight and armor.
+  f407663  Added Campaign weapon puzzles, secret areas, medals, and replays.
+
+2026-12-05
+
+  260a985  Expanded Campaign platform routes and checkpoint play.
+
+2026-12-04
+
+  0673a90  Made every Campaign gate require 15 collectible course shards.
+  861720c  Gave all Campaign courses dedicated platform crossings.
+  318cfce  Added click-to-flip gravity in Gravity Vault and removed weapons
+           from the mode.
+
+2026-12-03
+
+  a60e2ae  Removed the mandatory gravity-flip passages from the Campaign.
+  d1332a6  Added mandatory gravity-flip passages to the Campaign.
+  00530e7  Expanded Gravity Vault to 50 chambers.
+  f8c1d43  Introduced three Gravity Vault exploration chambers.
+  7a0732f  Lowered both tap and held jump heights by 10 percent.
+  41587e0  Increased player movement speed and restored camera follow.
+  d9cd1dc  Improved movement responsiveness.
+
+2026-12-02
+
+  e2ae286  Moved embedded paintings into separate local image files.
+  8a3acef  Synced the current gameplay and weapon artwork to GitHub.
+
+2026-11-29
+
+  4152cb7  Increased the difficulty of Campaign shrine trials.
+  51afefe  Replaced Emberfall's background with scenery drawn in the game.
+  af49a8c  Removed fishing and retained the Beacon Lake scenery.
+  7dbe131  Moved Beacon Town fishing to the lakeside dock.
+
+2026-11-28
+
+  7c37295  Added fishing and a fish market to Beacon Town.
+  df9e95c  Restricted the unlockable weapon finishes to Story Mode.
+  5d55317  Added wind routes, the Ember Fox, and active Story objectives.
+  42bd117  Restored the Shardbound title.
+  a00b5b4  Renamed the game to Beacon.
+  a973767  Expanded Story Mode into three parts.
+  d6d10f5  Updated the Archwarden portrait to match the boss in combat.
+  89d143c  Gave unlocked weapon finishes a 25 percent damage bonus.
+  253f467  Opened ordinary gates and hid regular enemies in Creator Mode,
+           while keeping boss portal requirements.
+
+2026-11-27
+
+  1880582  Redrew boss artwork in gameplay and grounded the Tempest
+           Leviathan.
+  5b881bf  Overhauled the art across gameplay and menus.
+  b01ec7a  Varied wave objectives and added alternate Story and Campaign
+           routes.
+  6649af2  Added boss rematches, practice, secret rooms, and rival encounters.
+  d2487f3  Removed gameplay sound effects.
+  e37ea2d  Reduced the sound set to seven core gameplay effects.
+  ffb4cd6  Reworked sound effects around the game's materials and elements.
+  475219f  Made movement and combat sounds more audible.
+  4b6cfde  Added layered sound effects and a mute control.
+
+2026-11-26
+
+  1bb1f33  Slowed weapon draw animations.
+  87b448c  Increased the recovery time between sword attacks.
+
+2026-11-25
+
+  1f115df  Refined movement, dodges, and weapon combat.
+  9a6df67  Added Endless mode and expanded combat replay features.
+  0772038  Redrew the Story Mode townspeople and dialogue portraits.
+  25617b2  Fixed the pause menu's resume control.
+  e7b4d70  Redrew elemental ability effects.
+
+2026-11-24
+
+  f38ebcb  Added the first playable Shardbound build to the repository.
