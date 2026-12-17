@@ -1,0 +1,322 @@
+SHARDBOUND
+Game Design Document
+December 11, 2026
+Reference build 61b9db0
+
+01  GAME OVERVIEW
+
+Shardbound is a single-player 2D action platformer for desktop and mobile
+browsers. You play a knight who crosses elemental realms, collects shards,
+and fights guardians using four swappable weapons. The normal Campaign is
+a platforming journey built around collecting shards and reaching gates.
+Story Mode starts in Beacon Town and sends you into the world to restore a
+failing beacon. Standalone modes offer gravity puzzles, short combat runs,
+and targeted practice.
+
+The game is for players who enjoy learning a movement route, using the right
+weapon for an encounter, and revisiting cleared stages for better results.
+
+Design pillars
+
+- Platforming drives the Campaign. Combat takes place on, between, and around
+  the traversal routes, where positioning matters as much as dealing damage.
+- Weapons solve different problems. The sword rewards close timing, the bow
+  gives precise reach, the staff controls space, and the chakram rewards
+  lining up its return path.
+- The player should be able to read a threat, react, and see the result.
+  Warning marks, recognizable silhouettes, and clear safe footing support
+  that loop.
+- Story progress has a visible home. Returning to Beacon Town gives the
+  player a reason to care about the next road, the next guardian, and the
+  people affected by their choices.
+
+02  PLAYER LOOP AND CONTROLS
+
+Campaign loop
+
+Read the terrain and enemy placement, then choose whether to fight, dodge,
+or take another path. Collect the 15 course shards. Open the gate and reach
+the next course or the guardian's arena. Decide whether to replay the route
+for medals or continue into the next realm.
+
+Movement
+
+The knight can run, jump, double-jump, dash, and drop through eligible
+platforms. Holding jump makes the jump higher. The second jump follows a
+deliberate first jump. Walking off a ledge does not grant a midair jump.
+The same Dash input produces a ground roll on the ground and a wind dash in
+the air. Wind rings can extend an aerial dash across a route. Recovery
+ledges give players an opportunity to catch some missed jumps.
+
+PC and laptop controls
+
+  A / D or Left / Right        Move
+  Space, W, or Up              Jump, then press again for a double jump
+  S or Down                    Drop through eligible platforms
+  Q                            Dash or ground roll
+  Left click                   Attack or aim and fire a ranged weapon
+  1 / 2 / 3 / 4                Sword / Bow / Staff / Chakram
+  E                            Use the equipped weapon's special ability
+  R                            Release a fully charged Shard Burst
+  F                            Interact or start a nearby activity when prompted
+  V                            Flip gravity in Gravity Vault
+  Esc                          Pause or resume
+  G                            Toggle Creator Mode where supported
+
+Mobile uses a touch overlay, with direct tapping for aiming ranged attacks.
+Gravity Vault uses a click or tap in the play area to flip gravity and also
+supports V on desktop. Gravity flipping is a Vault mechanic. Realms with
+gravity wells in the Campaign use them as environmental hazards.
+
+03  COMBAT AND EQUIPMENT
+
+Sword
+  A straight, double-sided blade for close-range fights. Timing a third
+  chained strike produces a heavier hit. The sword can also perform an
+  aerial downstrike. Its special, Riptide Crosscurrent, sends out a water
+  ring that can hit on both sides of the knight.
+
+Bow
+  A precision weapon for ranged pressure. Bow hits can mark enemies for a
+  follow-up. Its special fires a spread of ice arrows, with a piercing
+  center arrow.
+
+Staff
+  A ranged caster with a Magmaheart special that creates a magma surge.
+  It can pressure enemies in a selected area while the knight repositions.
+
+Chakram
+  A thrown blade with an outbound and a return path. The player can only
+  have one chakram in flight. Return hits can add Burst charge on catch.
+  Its Undertow special pulls enemies into a field the player can exploit
+  with a follow-up attack.
+
+Combat rhythm
+  Weapon draw and attack animations show when a weapon is ready and when a
+  strike has committed. Distinct cooldowns give each weapon its own rhythm.
+  A well-timed dash past an attack can reward the player with a counter.
+  Shards, wind routes, and certain combat actions build Shard Burst charge.
+  At full charge, R releases a radial attack.
+
+Story weapon finishes
+  Emberglass Sword, Stormglass Bow, and Moonstone Chakram are earned from
+  hidden Story rooms. An unlocked finish applies a 1.25x weapon damage
+  multiplier in Story Mode. The hidden rooms are The Quenched Vault,
+  The Glass Bell, and The Starlit Cistern.
+
+04  NORMAL CAMPAIGN
+
+Route structure
+
+The Campaign has five groups of three courses, for 15 courses total. Every
+course has exactly 15 required shards. The course gate opens when all 15
+have been collected. The score and optional trial rewards are separate from
+this requirement. A guardian follows the third course in each group.
+
+  Group 1   Emberfall / Briarwild / Ironfall
+            Frostwing Sovereign
+
+  Group 2   Glass Dunes / Tempest Crown / Gravity Rift
+            The Eclipse Lancer
+
+  Group 3   Frostveil / Umbral Hollow / Prism Spires
+            Archwarden of the Dawn
+
+  Group 4   Starfall Reach / Cinder Veil / Thunderwild
+            Tempest Leviathan
+
+  Group 5   Blooming Abyss / Dawn's Edge / The Convergence
+            The Elemental Convergence
+
+Course design
+
+- Give each course a distinctive hazard or terrain behavior, such as
+  collapsing platforms, wind fans, slippery ice, lightning marks, saws,
+  or timed light bridges. Use clear warning colors and safe recovery spots.
+- Place some shards above the basic route and others along the final
+  crossing. Teach traversal with a forgiving example, then put it under
+  pressure. Ironfall introduces a safe lift, follows it with a saw near
+  another lift, then asks the player to cross a timed light bridge.
+- Let shortcuts, upper routes, switches, and optional challenge rooms give
+  practiced players meaningful route choices. Checkpoints and return routes
+  help players recover after taking the wrong path.
+- When the player defeats the first guardian, Ironfall ends with a short
+  escape across collapsing and rising ledges. A fall restarts the escape
+  from its post-guardian checkpoint.
+
+Trials and replay
+
+Warband is a timed fight against armored raiders. Sky Relay challenges the
+player to chain aerial rings without landing. Gap Sprint is a short timed
+route across gaps and rings. Trials reward bonus shards and a choice of boon.
+The separate Ironfall Gauntlet tests a lift, wind, and a light bridge.
+
+The Campaign map supports continuing a saved journey and replaying cleared
+courses. Replay records can track speed, no damage, and no return lift.
+Eligible best runs can supply a ghost. A fixed-loadout replay awards a medal
+for the chosen weapon upon a full 15-shard clear. Fixed-loadout runs disable
+weapon swapping and Shard Burst. Open loadout supports ordinary switching.
+
+Guardian encounters
+
+Give each guardian an identifiable body shape, attack windups, and recovery
+windows. The final guardian combines pressure from multiple elements.
+Boss arenas open their exit when the boss activates its portal. Creator
+Mode hides ordinary enemies and bypasses course shard gates in supported
+stages. Bosses still have to activate their own portals. Creator-assisted
+runs are excluded from eligible Campaign records and Rift Run times.
+
+05  STORY MODE
+
+Premise and hub
+
+The Champion closed the beacon's channels when the ground began to shake.
+Beacon Town's roads and lights are failing. The knight starts in town, learns
+what happened from the residents, and uses the waygate to visit available
+regions. Town and camp are places to hear updates, choose routes, and see
+the consequences of restoring the channels. The Beacon Core becomes
+available after the four outer channels are restored.
+
+  Mara    Beacon keeper. Explains what the channels mean for the town.
+  Iven    Smith. Helps rebuild the infrastructure that keeps the light on.
+  Nessa   Baker. Shows how the damaged roads affect ordinary life.
+  Tavi    Messenger. Connects the town to its routes and field camps.
+  Orla    Gardener. Links the beacon's recovery to the town's daily routines.
+  Renn    Bridgewright who can be escorted back to town.
+  Sable   Rival shard hunter who challenges the knight on the Broken Span.
+
+Regions
+
+Emberfall Reach, The Stormlands, The Frostbound March, Starfall Coast, and
+The Beacon Core. Field camps lead to routes, operations, guardians, and
+available side content. Progress through a region can open new dialogue,
+expeditions, secret rooms, or safer return paths.
+
+Three-part arc
+
+  Part I   The Broken Beacon
+           Restore the channels and reopen the roads. Meet the guardians
+           and learn why the network was closed.
+
+  Part II  The Hollow Signal
+           Trace the counterfeit beacon signal and shut down the source.
+           The false signals show how much the town depends on the network.
+
+  Part III The Last Light
+           Rebuild the network through the regions and carry a steady
+           signal into the core for the final confrontation and epilogue.
+
+Each part has five regional operations, with eight sectors per operation.
+The operation layouts mix objectives such as carrying a signal, escorting,
+clearing defenders, and surviving hazards. Guardian access and routes vary
+by chapter. This pacing gives the player time to change regions or return
+to town between runs.
+
+Beacon Town episodes
+
+The Broken Span combines a race against Sable and an escort for Renn.
+Bells in the Storm is a lightning-timed climb to ring three bells.
+Hold the Last Light is a defense mission near the beacon. Mara and Iven ask
+the player to choose how to use a recovered shard. That choice affects the
+town's preparations and the later defense.
+
+Story length target
+
+The design target is at least 50 minutes per part, or about 150 minutes for
+the complete story. The build contains the three-part structure and sectors.
+Completion time varies by player and has yet to be established through
+timed full-story playtests.
+
+06  STANDALONE MODES
+
+Tutorial
+  A separate mini-level on the title screen. Thirteen short drills cover
+  movement, sword, dash, bow, ledges, close combat, weapon abilities, staff,
+  chakram, switching, rooftop traversal, and a final mixed trial. The player
+  can skip a drill or exit to the title. The intent is a forgiving first
+  session of roughly five minutes, with time varying by familiarity.
+
+Gravity Vault
+  Fifty weapon-free puzzle chambers. Reverse gravity to land on floor and
+  ceiling routes, avoid barriers, and activate the required seals. Completing
+  chambers advances the saved checkpoint.
+
+Rift Run
+  Four shuffled combat rooms followed by a guardian. Choose boons between
+  rooms and pursue a clean, fast personal run.
+
+Endless
+  Escalating waves with changing layouts, enemy formations, and objective
+  types. Every fifth wave introduces a rival. Between waves, the player
+  makes choices that affect the next encounter and their build.
+
+Boss Rematches
+  Revisit unlocked guardians with an open or fixed loadout. Track best time,
+  sub-90-second clears, no-hit clears, and weapon medals. Practice one
+  guardian attack pattern separately from a scored duel.
+
+Practice Arena
+  A moving sparring target with unlimited retries. The readout tracks damage,
+  chains, and chakram return practice. The arena gives players space to
+  understand weapon behavior before testing it against a guardian.
+
+07  PRESENTATION AND INTERFACE
+
+Art direction
+  An illustrated elemental fantasy with layered skies, architecture, and
+  terrain. Each region has a palette and silhouette family. Thick actor
+  outlines and distinctive hazard colors help the player read foreground
+  action against the scenery. Guardians have individual shapes and attack
+  telegraphs. Town residents have separate portraits, roles, and clothing.
+
+Knight armor feedback
+  The armor carries four visual elements all the time. The attack pulses
+  are brief feedback tied to the weapon action.
+
+  Sword     Astral purple crest and waist gem on light and heavy swings
+  Bow       Frost-blue Ice helm and greaves when firing
+  Staff     Orange Fire shoulder and gauntlet when casting
+  Chakram   Cyan Water shoulder and cape when throwing
+
+  Bow, staff, and chakram specials also pulse their respective armor
+  elements. The pulse ends with the action so readiness stays easy to read.
+
+Interface
+  The title menu offers the device choice and independent modes. During
+  play the HUD shows the current objective, health, weapon, and shard or
+  mode progress. Context prompts appear near usable objects. Esc or the
+  pause control freezes play and offers a resume action.
+
+Audio
+  The current design uses visual feedback. Game sound effects were removed.
+  Readability tests should verify that attacks, gates, and hazards remain
+  understandable with the game's visual cues alone.
+
+08  SAVING, SCOPE, AND CHECKS
+
+Saving
+  The browser stores progress locally. Campaign checkpoints and course
+  records, Story progress, Gravity Vault chamber checkpoints, and selected
+  mode records persist in the current browser profile. Treat a change of
+  browser or profile as a separate save environment.
+
+Scope
+  The current product is the original 2D browser game with desktop and touch
+  controls. The playable build is distributed locally. The GitHub repository
+  holds the source. Fishing and the experimental 3D copy are outside this
+  design.
+
+Playtest priorities
+
+- Complete all 15 Campaign courses and check that every gate requires its
+  own 15 shards. Confirm the Ironfall escape can be resumed after leaving.
+- Test that missed jumps have recoverable routes where intended, and that
+  walking off an edge never counts as beginning a double jump.
+- Test attacks at gameplay zoom on bright and dark backgrounds. A player
+  should be able to tell which armor piece lights up without losing sight of
+  the target or the hazard.
+- Time each Story part with a new player. Record where traversal, dialogue,
+  or repeated objectives cause people to stop playing.
+- Play the tutorial and early Gravity Vault rooms with a mouse and on a
+  touch device. Verify that a first-time player discovers all four weapons,
+  the difference between a roll and an air dash, and the Vault's flip rule.
