@@ -1,7 +1,7 @@
 SHARDBOUND
 Game Design Document
-December 11, 2026
-Reference build 61b9db0
+December 18, 2026
+Reference build December 18 movement speed update
 
 01  GAME OVERVIEW
 
@@ -42,7 +42,8 @@ for medals or continue into the next realm.
 Movement
 
 The knight can run, jump, double-jump, dash, and drop through eligible
-platforms. Holding jump makes the jump higher. The second jump follows a
+platforms. Base ground, air, and ice movement speeds are 20 percent
+higher than in the previous build. Holding jump makes the jump higher. The second jump follows a
 deliberate first jump. Walking off a ledge does not grant a midair jump.
 The same Dash input produces a ground roll on the ground and a wind dash in
 the air. Wind rings can extend an aerial dash across a route. Recovery
@@ -326,9 +327,14 @@ Playtest priorities
 Updates are listed newest first. The short IDs identify GitHub commits.
 This history starts with the first playable build recorded in the repository.
 
+2026-12-18
+
+  Increased ground running, air movement, and ice movement speeds by
+  20 percent, including the speed used after a dash.
+
 2026-12-16
 
-  Added this changelog to the GDD and made it part of the update process.
+  acf128c  Added this changelog to the GDD and made it part of the update process.
   480a46b  Added the plain-text GDD to the Shardbound GitHub repository.
 
 2026-12-11

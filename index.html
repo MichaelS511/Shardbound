@@ -355,7 +355,7 @@ function drawPainting(painting,overscan=0,focus=.5){
 const scoreEl=document.querySelector('#score'),scoreLabelEl=document.querySelector('.score small'),healthFillEl=document.querySelector('#healthFill'),healthTextEl=document.querySelector('#healthText'),progressEl=document.querySelector('#progress'),abilityEl=document.querySelector('#ability'),weaponEl=document.querySelector('#weapon');
 const W=960,H=540,campaignWidth=3000,campaignShardGoal=15;let worldW=campaignWidth;canvas.tabIndex=0;canvas.addEventListener('pointerdown',()=>canvas.focus());let scale=1,viewX=0,viewY=0,lastDraw=0,hasDrawn=false,loopStarted=false,keys={},gameState='title',last=0,camera=0,particles=[],pickupEffects=[],ambientParticles=[],ambientTimer=0,springPads=[],shake=0,victorySequence=null,mouse={x:W/2,y:H/2,active:false};
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);scale=Math.min(canvas.width/W,canvas.height/H);viewX=(canvas.width-W*scale)/2;viewY=(canvas.height-H*scale)/2;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101c2d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,scale,viewX,viewY);hasDrawn=false}window.addEventListener('resize',resize);resize();
-const groundY=460,groundRunSpeed=414,airRunSpeed=430;
+const groundY=460,groundRunSpeed=496.8,airRunSpeed=516,iceRunSpeed=404.4;
 const dashSpeed=780,dashDistance=172,dashDuration=.245;
 const minimumJumpSpeed=347,heldJumpSpeed=452,jumpHoldTime=.25;
 const jumpBufferTime=.16,dashBufferTime=.21;
@@ -6433,7 +6433,7 @@ function updatePlayerHorizontal(p,move,wet,ice,dt){
  if(ice){
   // Ice still carries momentum after the player releases the controls.
   if(move){
-   const target=move*337*(p.speedBonus||1);
+   const target=move*iceRunSpeed*(p.speedBonus||1);
    p.vx+=Math.max(-1965*dt,Math.min(1965*dt,target-p.vx));
    p.face=move;
   }else p.vx*=Math.pow(.68,dt);
@@ -6504,7 +6504,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(rema
    resetIncompleteWindRoute();
    p.dashTimer=0;
    p.airDash=false;
-   p.vx=move*(ice?337:groundRunSpeed)*(p.speedBonus||1);
+   p.vx=move*(ice?iceRunSpeed:groundRunSpeed)*(p.speedBonus||1);
   }
  }else if(p.x!==destination||p.x===left&&move<0||p.x===right&&move>0)p.vx=0;
  p.y+=p.vy*dt;
