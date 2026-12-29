@@ -1,7 +1,7 @@
 SHARDBOUND
 Game Design Document
-December 18, 2026
-Reference build December 18 movement speed update
+December 28, 2026
+Reference build December 28 combat balance update
 
 01  GAME OVERVIEW
 
@@ -10,8 +10,8 @@ browsers. You play a knight who crosses elemental realms, collects shards,
 and fights guardians using four swappable weapons. The normal Campaign is
 a platforming journey built around collecting shards and reaching gates.
 Story Mode starts in Beacon Town and sends you into the world to restore a
-failing beacon. Standalone modes offer gravity puzzles, short combat runs,
-and targeted practice.
+failing beacon. Gravity Vault offers weapon-free puzzles, and the Tutorial
+teaches movement and combat in a separate mini-level.
 
 The game is for players who enjoy learning a movement route, using the right
 weapon for an encounter, and revisiting cleared stages for better results.
@@ -99,6 +99,17 @@ Combat rhythm
   Shards, wind routes, and certain combat actions build Shard Burst charge.
   At full charge, R releases a radial attack.
 
+Combat balance
+  The bow fires every 0.88 seconds and the staff every 1.25 seconds during
+  regular attacks. A staff bolt deals 22 base damage to a guardian, an
+  arrow deals 15, and each Shard Burst projectile deals 6. The bow and
+  staff specials have their own recovery times.
+
+  A successful hit has a 20 percent chance to deal double damage. A shield
+  patrol blocks attacks from the front while its guard is up. Strike from
+  behind, wait for the patrol to swing, or break its guard with a heavy
+  sword swing or a downstrike.
+
 Story weapon finishes
   Emberglass Sword, Stormglass Bow, and Moonstone Chakram are earned from
   hidden Story rooms. An unlocked finish applies a 1.25x weapon damage
@@ -113,6 +124,8 @@ The Campaign has five groups of three courses, for 15 courses total. Every
 course has exactly 15 required shards. The course gate opens when all 15
 have been collected. The score and optional trial rewards are separate from
 this requirement. A guardian follows the third course in each group.
+Standard enemy health starts at 2 and rises by 1 every three courses.
+The five guardians have 700, 760, 820, 885, and 950 health in order.
 
   Group 1   Emberfall / Briarwild / Ironfall
             Frostwing Sovereign
@@ -165,7 +178,7 @@ windows. The final guardian combines pressure from multiple elements.
 Boss arenas open their exit when the boss activates its portal. Creator
 Mode hides ordinary enemies and bypasses course shard gates in supported
 stages. Bosses still have to activate their own portals. Creator-assisted
-runs are excluded from eligible Campaign records and Rift Run times.
+runs are excluded from eligible Campaign records.
 
 05  STORY MODE
 
@@ -242,25 +255,6 @@ Gravity Vault
   ceiling routes, avoid barriers, and activate the required seals. Completing
   chambers advances the saved checkpoint.
 
-Rift Run
-  Four shuffled combat rooms followed by a guardian. Choose boons between
-  rooms and pursue a clean, fast personal run.
-
-Endless
-  Escalating waves with changing layouts, enemy formations, and objective
-  types. Every fifth wave introduces a rival. Between waves, the player
-  makes choices that affect the next encounter and their build.
-
-Boss Rematches
-  Revisit unlocked guardians with an open or fixed loadout. Track best time,
-  sub-90-second clears, no-hit clears, and weapon medals. Practice one
-  guardian attack pattern separately from a scored duel.
-
-Practice Arena
-  A moving sparring target with unlimited retries. The readout tracks damage,
-  chains, and chakram return practice. The arena gives players space to
-  understand weapon behavior before testing it against a guardian.
-
 07  PRESENTATION AND INTERFACE
 
 Art direction
@@ -327,10 +321,19 @@ Playtest priorities
 Updates are listed newest first. The short IDs identify GitHub commits.
 This history starts with the first playable build recorded in the repository.
 
+2026-12-28
+
+  Removed Endless, Rift Run, Boss Rematches, and Practice Arena.
+  Reduced early guardian health and slowed enemy health growth across
+  courses. Replaced random blocks with directional shield defense.
+  Shortened bow and staff cooldowns, raised staff damage against bosses,
+  and reduced Shard Burst damage per projectile against bosses. Critical
+  hits now deal double damage with a 20 percent chance.
+
 2026-12-18
 
-  Increased ground running, air movement, and ice movement speeds by
-  20 percent, including the speed used after a dash.
+  8a90feb  Increased ground running, air movement, and ice movement speeds by
+           20 percent, including the speed used after a dash.
 
 2026-12-16
 
