@@ -1,11 +1,11 @@
-SHARDBOUND
+SHARDS OF THE VEIL
 Game Design Document
 December 29, 2026
-Reference build December 29 Ironfall update
+Reference build December 29 title update
 
 01  GAME OVERVIEW
 
-Shardbound is a single-player 2D action platformer for desktop and mobile
+Shards of the Veil is a single-player 2D action platformer for desktop and mobile
 browsers. You play a knight who crosses elemental realms, collects shards,
 and fights guardians using four swappable weapons. The normal Campaign is
 a platforming journey built around collecting shards and reaching gates.
@@ -317,9 +317,12 @@ This history starts with the first playable build recorded in the repository.
 
 2026-12-29
 
-  Removed the sword, bow, and chakram puzzles from Ironfall in the normal
-  Campaign, including their switch-operated bridges. The ground roll, air
-  dash, and three-ring wind routes remain available.
+  Renamed Shardbound to Shards of the Veil. The new title appears on the
+  title screen, in the browser tab, and in the Campaign HUD.
+
+  0712020  Removed the sword, bow, and chakram puzzles from Ironfall in the
+           normal Campaign, including their switch-operated bridges. The
+           ground roll, air dash, and three-ring wind routes remain available.
 
 2026-12-28
 
