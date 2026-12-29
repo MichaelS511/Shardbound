@@ -1,7 +1,7 @@
 SHARDBOUND
 Game Design Document
-December 28, 2026
-Reference build December 28 Campaign simplification
+December 29, 2026
+Reference build December 29 Ironfall update
 
 01  GAME OVERVIEW
 
@@ -150,7 +150,7 @@ Course design
   crossing. Teach traversal with a forgiving example, then put it under
   pressure. Ironfall introduces a safe lift, follows it with a saw near
   another lift, then asks the player to cross a timed light bridge.
-- Shortcuts, upper routes, and switches offer alternate paths. Checkpoints
+- Shortcut ladders and upper routes offer alternate paths. Checkpoints
   and return routes help players recover after taking the wrong path.
 - When the player defeats the first guardian, Ironfall ends with a short
   escape across collapsing and rising ledges. A fall restarts the escape
@@ -315,11 +315,18 @@ Playtest priorities
 Updates are listed newest first. The short IDs identify GitHub commits.
 This history starts with the first playable build recorded in the repository.
 
+2026-12-29
+
+  Removed the sword, bow, and chakram puzzles from Ironfall in the normal
+  Campaign, including their switch-operated bridges. The ground roll, air
+  dash, and three-ring wind routes remain available.
+
 2026-12-28
 
-  Removed the timed Campaign shrine trials, the Ironfall Gauntlet, and
-  replay ghosts. Limited route prompts to nearby signs and removed repeated
-  shard and wind counters. The gate shows how many shards are still needed.
+  eff99eb  Removed the timed Campaign shrine trials, the Ironfall Gauntlet,
+           and replay ghosts. Limited route prompts to nearby signs and
+           removed repeated shard and wind counters. The gate shows how
+           many shards are still needed.
 
   2b3fc5d  Removed Endless, Rift Run, Boss Rematches, and Practice Arena.
            Reduced early guardian health and slowed enemy health growth across

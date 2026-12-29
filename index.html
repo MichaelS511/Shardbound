@@ -2384,13 +2384,13 @@ function savedCampaignCheckpoint(){
 function storeCampaignCheckpoint(escape=false){
  if(gameMode!=='campaign'||stage!==(escape?'boss':'causeway')||campaignReplay!==null||!campaignRoute||
   player.creatorMode||campaignRoute.usedCreator)return;
- const {checkpoint,canal,returnOpen,time,tookDamage,usedLift,puzzles,shortcuts}=campaignRoute;
+ const {checkpoint,canal,returnOpen,time,tookDamage,usedLift,shortcuts}=campaignRoute;
  const knight={};
  for(const key of ['hp','maxHp','speedBonus','cooldownBonus','weapon','essences','swordParts','ultimateCharge','ultimateSword']){
   knight[key]=player[key];
  }
  campaignCheckpoint={index:courseIndex(),x:checkpoint??80,shards:shards.map(s=>s.got),totalScore,knight,
-  canalDrained:Boolean(canal?.drained),puzzles:puzzles.map(p=>p.open),shortcuts:shortcuts.map(p=>p.open),
+  canalDrained:Boolean(canal?.drained),shortcuts:shortcuts.map(p=>p.open),
   returnOpen,time,tookDamage,usedLift,escape};
  saveArcadeData(campaignCheckpointKey,campaignCheckpoint);
 }
@@ -2404,7 +2404,6 @@ function resumeSavedCampaign(save){
  const route=campaignRoute;
  Object.assign(route,{checkpoint:save.x>80?safeCourseX(save.x):null,returnOpen:!!save.returnOpen,
   time:Math.max(0,Number(save.time)||0),tookDamage:!!save.tookDamage,usedLift:!!save.usedLift});
- for(const [i,puzzle] of route.puzzles.entries())if(save.puzzles?.[i]){puzzle.open=true;platforms.push(puzzle.bridge)}
  for(const [i,ladder] of route.shortcuts.entries())if(save.shortcuts?.[i])dropCampaignLadder(ladder);
  if(route.canal&&save.canalDrained){route.canal.drained=true;updateCampaignCanal(route.canal,1)}
  moveCampaignPlayer(safeCourseX(save.x,25));
@@ -2563,52 +2562,6 @@ function drawCampaignShortcuts(route){
  }
 }
 
-function buildIronfallPuzzles(){
- const banks=platforms.filter(pl=>pl.y===groundY&&pl.x<campaignWidth);
- const switches=[
-  {kind:'sword',x:banks[0].x+banks[0].w-90,y:groundY-28,label:'Sword · cut the rope'},
-  {kind:'bow',x:banks[1].x+145,y:groundY-100,label:'Bow · shoot the latch'},
-  {kind:'chakram',x:banks[2].x+94,returnX:banks[2].x+105,returnY:groundY-157,launchX:banks[2].x+41,y:groundY-33,label:'Chakram · aim from the floor rune'}
- ];
- return switches.map((target,i)=>{
-  const left=banks[i].x+banks[i].w,right=banks[i+1].x;
-  return {...target,open:false,bridge:{x:left+10,y:groundY-33,w:right-left-20,h:24,bridge:true,campaignBranch:true}};
- });
-}
-
-function unlockCampaignPuzzle(target){
- if(target.open)return;
- target.open=true;
- platforms.push(target.bridge);
- burst(target.x,target.y,'#d9fce6',10);
- burst(target.bridge.x+target.bridge.w/2,target.bridge.y,'#ffe0a5',13);
-}
-
-function hitCampaignSwitch(p,shot=null){
- if(gameMode!=='campaign'||stage!=='causeway'||p.creatorMode||!campaignRoute?.puzzles.length)return;
- const type=shot?.type==='arrow'?'bow':shot?.type==='chakram'?'chakram':shot?null:'sword';
- const target=campaignRoute.puzzles.find(item=>item.kind===type&&!item.open);
- if(!target)return;
- if(!shot){
-  if(meleeWeaponHitsRect(p,{x:target.x-10,y:target.y-16,w:20,h:32}))unlockCampaignPuzzle(target);
-  return;
- }
- if(type==='bow'){
-  if(Math.hypot(shot.x-target.x,shot.y-target.y)<20){
-   unlockCampaignPuzzle(target);
-   shot.life=0;
-  }
-  return;
- }
- if(!shot.returning&&Math.hypot(shot.x-target.x,shot.y-target.y)<29){
-  if(!shot.campaignRelay)burst(target.x,target.y,'#a5eaff',6);
-  shot.campaignRelay=target;
- }
- if(shot.returning&&shot.campaignRelay===target&&Math.hypot(shot.x-target.returnX,shot.y-target.returnY)<50){
-  unlockCampaignPuzzle(target);
- }
-}
-
 function campaignLoreAction(){
  const secret=campaignRoute.secret;
  if(!secret||Math.abs(player.x+player.w/2-secret.x)>43||Math.abs(player.y+player.h-secret.y)>13)return null;
@@ -2625,7 +2578,7 @@ function nearCampaignSign(x){
  return Math.abs(player.x+player.w/2-x)<150;
 }
 
-function drawCampaignDiscoveries(route){
+function drawCampaignShrine(route){
  const secret=route.secret;
  if(secret&&secret.x>=camera-48&&secret.x<=camera+W+48){
   const {x,y,windowY}=secret;
@@ -2634,19 +2587,6 @@ function drawCampaignDiscoveries(route){
   for(const offset of [-6,0,6])enamelLine(ctx,[[x+offset,windowY-1],[x+offset,windowY+21]],'#bd9a65',1.45);
   drawObjectiveSeal(x,y-23,'#b4f4e7',.72,performance.now()*.001);
   if(nearCampaignSign(x))drawHubLabel(x,y-54,'Hidden shrine');
- }
- for(const item of route.puzzles){
-  if(item.x<camera-70||item.x>camera+W+70)continue;
-  const color=item.open?'#b8ffdf':item.kind==='sword'?'#ffdd9c':item.kind==='bow'?'#a4ecff':'#d6b8ff';
-  if(item.kind==='sword'&&!item.open)enamelLine(ctx,[[item.x,item.y-43],[item.x,item.y+11]],'#cbaa7b',2.8);
-  drawPrism(item.x,item.y,8,13,color,'#3e385d');
-  if(item.returnX){
-   drawPrism(item.returnX,item.returnY,8,13,color,'#3e385d');
-   enamelLine(ctx,[[item.launchX-14,groundY+2],[item.launchX+14,groundY+2]],color,3);
-   drawPrism(item.launchX,groundY-5,5,4,color,'#3e385d');
-   if(!item.open&&nearCampaignSign(item.returnX))drawHubLabel(item.returnX,item.returnY-22,'Return switch');
-  }
-  if(!item.open&&nearCampaignSign(item.x))drawHubLabel(item.x,item.y-44,item.label);
  }
 }
 
@@ -2944,7 +2884,7 @@ function prepareCampaignTraversal(){
  const landing=platforms.filter(pl=>pl.campaignCrossing)[3];
  const banks=platforms.filter(pl=>pl.y===groundY&&pl.x<campaignWidth);
  campaignRoute={kind,time:0,lastStrike:-1,landing,checkpoint:null,returnOpen:false,
-  posts:[safeCourseX(1480),safeCourseX(2850)],branches:[],puzzles:[],secret:null,tookDamage:false,usedLift:false,
+  posts:[safeCourseX(1480),safeCourseX(2850)],branches:[],secret:null,tookDamage:false,usedLift:false,
   shortcuts:[]};
  // Two upper routes join the same banks as the main path.
  for(const [index,bank] of [banks[1],banks[3]].entries()){
@@ -2956,7 +2896,6 @@ function prepareCampaignTraversal(){
   campaignRoute.branches.push({bank,entry,walk,exit});
   campaignRoute.shortcuts.push({x:walk.x+walk.w-16,y:walk.y,open:false});
  }
- if(courseIndex()===2)campaignRoute.puzzles=buildIronfallPuzzles();
  if(level===3){
   const {walk,exit}=campaignRoute.branches[1];
   const x=walk.x+walk.w*.72,y=walk.y-82;
@@ -3091,7 +3030,7 @@ function drawCampaignRoute(){
  const route=campaignRoute;
  if(gameMode!=='campaign'||stage!=='causeway'||!route)return;
  const t=performance.now()*.001;
- drawCampaignDiscoveries(route);
+ drawCampaignShrine(route);
  drawCampaignDynamics(route);
  drawCampaignShortcuts(route);
  if(route.canal)drawCampaignCanal(route.canal);
@@ -5553,7 +5492,6 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(vict
  updateDownStrike(p,dt);
  if(gameState!=='playing')return;
  const swingProgress=p.swingDuration?1-p.swing/p.swingDuration:0;
- if(p.weapon==='sword'&&p.swing>0&&swingProgress>=.22&&swingProgress<=.76)hitCampaignSwitch(p);
  if(p.weapon==='sword'&&p.onGround&&p.swing>0&&p.swingDamageMultiplier>1&&!p.bigImpactDone&&swingProgress>=.82){p.bigImpactDone=true;const impactX=p.x+p.w/2+p.swingFace*48,surface=platforms.filter(pl=>impactX>=pl.x&&impactX<=pl.x+pl.w&&pl.y>=p.y+p.h-8).sort((a,b)=>a.y-b.y)[0];if(surface)groundScars.push({x:impactX,y:surface.y,life:5,maxLife:5});for(const b of barricades){if(!b.alive||Math.abs((b.x+b.w/2)-impactX)>58)continue;b.hp--;burst(b.x+b.w/2,b.y+24,'#e6c58f',10);if(b.hp<=0){b.alive=false;burst(b.x+b.w/2,b.y+24,'#ffe1a0',18)}}}if(p.weapon==='sword'&&p.swing>0&&swingProgress>=.22&&swingProgress<=.76){enemies.forEach(e=>{if(e.hp>0&&e.type!=='target'&&!p.swingHits.has(e)&&meleeWeaponHitsRect(p,{x:e.x,y:e.y,w:32,h:42})){p.swingHits.add(e);let hitDamage=enemyHitDamage(e,((player.ultimateSword?3:1)*(p.swingDamageMultiplier||1)+essenceDamage(e))*weaponFinishMultiplier('sword'),e.x+15,e.y+18,false,true,p.swingDamageMultiplier>1);if(hitDamage>0&&e.marked>0){e.marked=0;hitDamage*=3;burst(e.x+16,e.y+18,'#8bf3ff',15);for(const nearby of enemies){if(nearby===e||nearby.hp<=0||Math.hypot(nearby.x-e.x,nearby.y-e.y)>82)continue;nearby.hp=Math.max(0,nearby.hp-enemyHitDamage(nearby,Math.max(weaponFinishMultiplier('sword'),hitDamage*.5),nearby.x+16,nearby.y+20));burst(nearby.x+16,nearby.y+20,'#8bf3ff',5)}particles.push({x:e.x+16,y:e.y+8,vx:0,vy:-48,life:.7,max:.7,color:'#9bf7ff',size:12,text:'KINETIC DETONATION'})}e.hp=Math.max(0,e.hp-hitDamage);if(hitDamage>0&&p.swingDamageMultiplier>1){interruptEnemy(e,Math.sign(e.x-p.x)||p.swingFace);shake=Math.max(shake,3.2)}applyEssenceEffects(e,p.swingFace);if(e.cosmicBrand>0)detonateCosmicBrand(e);if(stage==='castle'&&e.hp<=0)updateCastleProgress();burst(e.x+15,e.y+18,player.ultimateSword?'#c99cff':'#ffd477',player.ultimateSword?14:7)}});if(boss&&boss.hp>0&&!p.swingHits.has(boss)&&meleeWeaponHitsRect(p,{x:boss.x,y:boss.y+12,w:boss.w,h:boss.h-20})){p.swingHits.add(boss);if(!boss.armor||player.ultimateSword){boss.hp=Math.max(0,boss.hp-bossHitDamage(boss.x+(p.swingFace>0?0:boss.w),boss.y+58,15*(p.swingDamageMultiplier||1)*weaponFinishMultiplier('sword'),true));applyEssenceEffects(boss,p.swingFace);burst(boss.x+(p.swingFace>0?0:boss.w),boss.y+58,player.ultimateSword?'#c99cff':'#ffd477',player.ultimateSword?14:9);updateHud();if(boss.hp<=0)advanceBossLevel()}else burst(boss.x+boss.w/2,boss.y+58,'#aebfce',6)}}
  for(const s of shards){if(!s.got&&!s.platform?.falling&&!s.platform?.phasedOut&&Math.abs((p.x+p.w/2)-s.x)<25&&Math.abs((p.y+p.h/2)-(s.y+Math.sin(performance.now()/260+s.phase)*7.5))<30){s.got=true;pickupEffects.push({x:s.x,y:s.y,time:0,max:.42,color:level===2?'#a9f27f':(elementColors[currentMode().element]||'#b5fff3')});if(pickupEffects.length>12)pickupEffects.shift();score++;if(stage!=='tutorial'){totalScore++;saveProgress(true)}player.ultimateCharge=Math.min(100,(player.ultimateCharge||0)+10);if(level===2)player.hp=Math.min(player.maxHp,player.hp+1);burst(s.x,s.y,level===2?'#a9f27f':'#b5fff3',6);if(campaignRoute?.checkpoint!=null)storeCampaignCheckpoint();updateHud()}}
  if(gameMode==='campaign'&&stage==='causeway')updateCampaignTeams(p);
@@ -5579,7 +5517,7 @@ function update(dt){if(gameState!=='playing')return;dt=Math.min(dt,.033);if(vict
   if(a.returnTurn<=0){a.vx*=-.82;a.vy*=-.82;burst(a.x,a.y,'#ffe0a9',5)}
  }
  if(Math.hypot(a.vx,a.vy)>220){a.trail=a.trail||[];a.trail.push({x:a.x,y:a.y});if(a.trail.length>5)a.trail.shift()}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;if(rect(a.type==='shard'?{x:a.x-8,y:a.y-8,w:16,h:16}:{x:a.x-10,y:a.y-3,w:20,h:6},{x:p.x,y:p.y,w:p.w,h:p.h})){a.life=0;let comingFromFront=p.face>0?a.x>p.x+p.w/2:a.x<p.x+p.w/2;if(p.block>0&&comingFromFront)burst(a.x,a.y,'#d8f6e9',5);else damage(true,a.x)}else if(a.decoyTarget&&a.decoyTarget.life>0&&rect({x:a.x-10,y:a.y-4,w:20,h:8},{x:a.decoyTarget.x,y:a.decoyTarget.y,w:30,h:48})){a.life=0;a.decoyTarget.life=0;burst(a.x,a.y,'#9cefff',7);continue}}
- shots=shots.filter(a=>a.life>0);for(const a of shots){if(a.type==='chakram'){steerChakram(a,p,dt);if(a.life<=0)continue}if(a.homing){let target=enemies.filter(e=>e.hp>0).sort((u,v)=>Math.hypot(u.x+16-a.x,u.y+21-a.y)-Math.hypot(v.x+16-a.x,v.y+21-a.y))[0];if(boss&&boss.hp>0&&(!target||Math.hypot(boss.x+boss.w/2-a.x,boss.y+boss.h/2-a.y)<Math.hypot(target.x+16-a.x,target.y+21-a.y)))target={x:boss.x+boss.w/2-16,y:boss.y+boss.h/2-21};if(target){const speed=Math.hypot(a.vx,a.vy),desired=Math.atan2(target.y+21-a.y,target.x+16-a.x),current=Math.atan2(a.vy,a.vx),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),turn=Math.max(-3.8*dt,Math.min(3.8*dt,delta));a.vx=Math.cos(current+turn)*speed;a.vy=Math.sin(current+turn)*speed}}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;hitCampaignSwitch(p,a);if(a.life<=0)continue;if(a.type==='arrow'&&a.element==='ice'&&player.vortex&&player.vortex.element==='magma'&&player.vortex.life>0&&!a.steamBurst&&Math.hypot(a.x-player.vortex.x,a.y-player.vortex.y)<25){a.steamBurst=true;burst(a.x,a.y,'#b8f8ff',18);particles.push({x:a.x,y:a.y-18,vx:0,vy:-25,life:.65,max:.65,color:'#d6ffff',size:13,text:'STEAM BURST'});for(const e of enemies){if(e.hp>0&&Math.hypot(e.x+16-a.x,e.y+21-a.y)<92){e.hp=Math.max(0,e.hp-enemyHitDamage(e,2*(a.finishMultiplier??1),e.x+16,e.y+20));burst(e.x+16,e.y+20,'#b8f8ff',7)}}}if(a.type==='arrow'&&player.vortex&&player.vortex.life>0&&!a.split&&Math.hypot(a.x-player.vortex.x,a.y-player.vortex.y)<23){a.split=true;a.pierce=true;a.hitTargets=new Set();const baseAngle=Math.atan2(a.vy,a.vx),speed=Math.hypot(a.vx,a.vy);for(const offset of [-.24,.24])shots.push({x:a.x,y:a.y,vx:Math.cos(baseAngle+offset)*speed,vy:Math.sin(baseAngle+offset)*speed,life:2.8,type:'arrow',element:a.element,steamBurst:a.steamBurst,damage:a.damage*.72,finishMultiplier:a.finishMultiplier,void:true,pierce:true,hitTargets:new Set(),split:true})}if(a.type!=='chakram'&&(a.x-camera<0||a.x-camera>W)){a.life=0;continue}const hitbox=a.type==='rift'?{x:a.x-22,y:a.y-12,w:44,h:24}:a.type==='shard'?{x:a.x-7,y:a.y-7,w:14,h:14}:a.type==='needle'?{x:a.x-6,y:a.y-6,w:12,h:12}:a.type==='rootwake'?{x:a.x-18,y:a.y-16,w:36,h:32}:a.type==='chakram'?{x:a.x-15,y:a.y-15,w:30,h:30}:{x:a.x-10,y:a.y-3,w:20,h:6},damageAmount=(a.damage||1)*(a.finishMultiplier??1);if(a.type==='chakram'&&a.returning){hitReturningChakram(a,hitbox);continue}
+ shots=shots.filter(a=>a.life>0);for(const a of shots){if(a.type==='chakram'){steerChakram(a,p,dt);if(a.life<=0)continue}if(a.homing){let target=enemies.filter(e=>e.hp>0).sort((u,v)=>Math.hypot(u.x+16-a.x,u.y+21-a.y)-Math.hypot(v.x+16-a.x,v.y+21-a.y))[0];if(boss&&boss.hp>0&&(!target||Math.hypot(boss.x+boss.w/2-a.x,boss.y+boss.h/2-a.y)<Math.hypot(target.x+16-a.x,target.y+21-a.y)))target={x:boss.x+boss.w/2-16,y:boss.y+boss.h/2-21};if(target){const speed=Math.hypot(a.vx,a.vy),desired=Math.atan2(target.y+21-a.y,target.x+16-a.x),current=Math.atan2(a.vy,a.vx),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),turn=Math.max(-3.8*dt,Math.min(3.8*dt,delta));a.vx=Math.cos(current+turn)*speed;a.vy=Math.sin(current+turn)*speed}}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;if(a.life<=0)continue;if(a.type==='arrow'&&a.element==='ice'&&player.vortex&&player.vortex.element==='magma'&&player.vortex.life>0&&!a.steamBurst&&Math.hypot(a.x-player.vortex.x,a.y-player.vortex.y)<25){a.steamBurst=true;burst(a.x,a.y,'#b8f8ff',18);particles.push({x:a.x,y:a.y-18,vx:0,vy:-25,life:.65,max:.65,color:'#d6ffff',size:13,text:'STEAM BURST'});for(const e of enemies){if(e.hp>0&&Math.hypot(e.x+16-a.x,e.y+21-a.y)<92){e.hp=Math.max(0,e.hp-enemyHitDamage(e,2*(a.finishMultiplier??1),e.x+16,e.y+20));burst(e.x+16,e.y+20,'#b8f8ff',7)}}}if(a.type==='arrow'&&player.vortex&&player.vortex.life>0&&!a.split&&Math.hypot(a.x-player.vortex.x,a.y-player.vortex.y)<23){a.split=true;a.pierce=true;a.hitTargets=new Set();const baseAngle=Math.atan2(a.vy,a.vx),speed=Math.hypot(a.vx,a.vy);for(const offset of [-.24,.24])shots.push({x:a.x,y:a.y,vx:Math.cos(baseAngle+offset)*speed,vy:Math.sin(baseAngle+offset)*speed,life:2.8,type:'arrow',element:a.element,steamBurst:a.steamBurst,damage:a.damage*.72,finishMultiplier:a.finishMultiplier,void:true,pierce:true,hitTargets:new Set(),split:true})}if(a.type!=='chakram'&&(a.x-camera<0||a.x-camera>W)){a.life=0;continue}const hitbox=a.type==='rift'?{x:a.x-22,y:a.y-12,w:44,h:24}:a.type==='shard'?{x:a.x-7,y:a.y-7,w:14,h:14}:a.type==='needle'?{x:a.x-6,y:a.y-6,w:12,h:12}:a.type==='rootwake'?{x:a.x-18,y:a.y-16,w:36,h:32}:a.type==='chakram'?{x:a.x-15,y:a.y-15,w:30,h:30}:{x:a.x-10,y:a.y-3,w:20,h:6},damageAmount=(a.damage||1)*(a.finishMultiplier??1);if(a.type==='chakram'&&a.returning){hitReturningChakram(a,hitbox);continue}
  const targetShot=stage==='tutorial'?(tutorialRooms[tutorial.room].targetShot||'arrow'):null;
  let hit=enemies.find(e=>e.hp>0&&(e.type!=='target'||a.type===targetShot)&&(!a.hitTargets||!a.hitTargets.has(e))&&rect(hitbox,{x:e.x,y:e.y,w:32,h:42}));if(hit){const rangedDamage=enemyHitDamage(hit,damageAmount+essenceDamage(hit),hit.x+15,hit.y+18,hit.type==='target',a.counterShot);hit.hp=Math.max(0,hit.hp-rangedDamage);if(rangedDamage>0&&(a.type==='arrow'||a.type==='shard')){if(!(hit.marked>0)){particles.push({x:hit.x+16,y:hit.y-6,vx:0,vy:-30,life:.85,max:.85,color:'#a6f7ff',size:12,text:'MARKED · SWORD OR CHAKRAM'})}hit.marked=2.5}if(a.type==='rootwake')hit.rooted=Math.max(hit.rooted||0,.65);if(a.type==='shard')hit.cosmicBrand=3.2;applyEssenceEffects(hit,Math.sign(a.vx));if(stage==='castle'&&hit.hp<=0)updateCastleProgress();if(a.type==='chakram'){a.outboundTarget=hit;a.returning=true}else if(a.pierce)a.hitTargets.add(hit);else a.life=0;burst(hit.x+15,hit.y+18,a.type==='rootwake'?'#b9ef83':a.void?'#a94feb':a.type==='shard'?'#c99cff':a.type==='arrow'&&a.element==='ice'?'#8beaff':'#ffd477',a.type==='shard'?9:6)}else if(boss&&boss.hp>0&&(!a.pierce||!a.hitBoss)&&rect(hitbox,{x:boss.x,y:boss.y+12,w:boss.w,h:boss.h-20})){if(a.type==='chakram'){a.outboundTarget=boss;a.returning=true}else if(a.pierce)a.hitBoss=true;else a.life=0;if(!boss.armor){boss.hp=Math.max(0,boss.hp-bossHitDamage(boss.x+(a.vx>0?0:boss.w),boss.y+58,bossProjectileDamage(a),a.counterShot));applyEssenceEffects(boss,Math.sign(a.vx));burst(boss.x+(a.vx>0?0:boss.w),boss.y+58,a.void?'#a94feb':a.type==='shard'?'#c99cff':'#ffd477',a.type==='shard'?10:8);updateHud();if(boss.hp<=0)advanceBossLevel()}else burst(a.x,a.y,a.type==='shard'?'#c99cff':'#aebfce',5)}}shots=shots.filter(a=>a.life>0);
  fireballs=fireballs.filter(a=>a.life>0&&a.x>-50&&a.x<worldW+50&&a.y>-100&&a.y<H+100);for(const a of fireballs){a.x+=a.vx*dt;a.y+=a.vy*dt;if(a.ay)a.vy+=a.ay*dt;a.life-=dt;if(stage==='boss'&&(a.x<arena.left+30||a.x>arena.right-30))a.life=0;const radius=a.kind==='steel'?15:11;if(rect({x:a.x-radius,y:a.y-radius,w:radius*2,h:radius*2},{x:p.x,y:p.y,w:p.w,h:p.h})){a.life=0;let comingFromFront=p.face>0?a.x>p.x+p.w/2:a.x<p.x+p.w/2;if(p.block>0&&comingFromFront)burst(a.x,a.y,'#ffd477',6);else damage(true,a.x)}}
