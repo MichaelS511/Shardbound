@@ -1,7 +1,7 @@
 SHARDBOUND
 Game Design Document
 December 28, 2026
-Reference build December 28 combat balance update
+Reference build December 28 Campaign simplification
 
 01  GAME OVERVIEW
 
@@ -122,8 +122,7 @@ Route structure
 
 The Campaign has five groups of three courses, for 15 courses total. Every
 course has exactly 15 required shards. The course gate opens when all 15
-have been collected. The score and optional trial rewards are separate from
-this requirement. A guardian follows the third course in each group.
+have been collected. A guardian follows the third course in each group.
 Standard enemy health starts at 2 and rises by 1 every three courses.
 The five guardians have 700, 760, 820, 885, and 950 health in order.
 
@@ -151,25 +150,19 @@ Course design
   crossing. Teach traversal with a forgiving example, then put it under
   pressure. Ironfall introduces a safe lift, follows it with a saw near
   another lift, then asks the player to cross a timed light bridge.
-- Let shortcuts, upper routes, switches, and optional challenge rooms give
-  practiced players meaningful route choices. Checkpoints and return routes
-  help players recover after taking the wrong path.
+- Shortcuts, upper routes, and switches offer alternate paths. Checkpoints
+  and return routes help players recover after taking the wrong path.
 - When the player defeats the first guardian, Ironfall ends with a short
   escape across collapsing and rising ledges. A fall restarts the escape
   from its post-guardian checkpoint.
 
-Trials and replay
-
-Warband is a timed fight against armored raiders. Sky Relay challenges the
-player to chain aerial rings without landing. Gap Sprint is a short timed
-route across gaps and rings. Trials reward bonus shards and a choice of boon.
-The separate Ironfall Gauntlet tests a lift, wind, and a light bridge.
+Campaign replay
 
 The Campaign map supports continuing a saved journey and replaying cleared
 courses. Replay records can track speed, no damage, and no return lift.
-Eligible best runs can supply a ghost. A fixed-loadout replay awards a medal
-for the chosen weapon upon a full 15-shard clear. Fixed-loadout runs disable
-weapon swapping and Shard Burst. Open loadout supports ordinary switching.
+A fixed-loadout replay awards a medal for the chosen weapon upon a full
+15-shard clear. Fixed-loadout runs disable weapon swapping and Shard Burst.
+Open loadout supports ordinary switching.
 
 Guardian encounters
 
@@ -279,8 +272,9 @@ Knight armor feedback
 Interface
   The title menu offers the device choice and independent modes. During
   play the HUD shows the current objective, health, weapon, and shard or
-  mode progress. Context prompts appear near usable objects. Esc or the
-  pause control freezes play and offers a resume action.
+  mode progress. Campaign signs appear near the knight. The shard counter
+  stays in the HUD, and the gate displays the number still needed. Esc or
+  the pause control freezes play and offers a resume action.
 
 Audio
   The current design uses visual feedback. Game sound effects were removed.
@@ -323,12 +317,16 @@ This history starts with the first playable build recorded in the repository.
 
 2026-12-28
 
-  Removed Endless, Rift Run, Boss Rematches, and Practice Arena.
-  Reduced early guardian health and slowed enemy health growth across
-  courses. Replaced random blocks with directional shield defense.
-  Shortened bow and staff cooldowns, raised staff damage against bosses,
-  and reduced Shard Burst damage per projectile against bosses. Critical
-  hits now deal double damage with a 20 percent chance.
+  Removed the timed Campaign shrine trials, the Ironfall Gauntlet, and
+  replay ghosts. Limited route prompts to nearby signs and removed repeated
+  shard and wind counters. The gate shows how many shards are still needed.
+
+  2b3fc5d  Removed Endless, Rift Run, Boss Rematches, and Practice Arena.
+           Reduced early guardian health and slowed enemy health growth across
+           courses. Replaced random blocks with directional shield defense.
+           Shortened bow and staff cooldowns, raised staff damage against bosses,
+           and reduced Shard Burst damage per projectile against bosses. Critical
+           hits now deal double damage with a 20 percent chance.
 
 2026-12-18
 
