@@ -1,7 +1,7 @@
 SHARDS OF THE VEIL
 Game Design Document
-December 29, 2026
-Reference build December 29 title update
+January 1, 2027
+Reference build January 1 movement and weapon update
 
 01  GAME OVERVIEW
 
@@ -49,6 +49,10 @@ The same Dash input produces a ground roll on the ground and a wind dash in
 the air. Wind rings can extend an aerial dash across a route. Recovery
 ledges give players an opportunity to catch some missed jumps.
 
+Boss arenas have teal chevrons on both walls. Jump while airborne against
+a marked wall to kick away from it. The kick restores an air jump and
+refreshes Dash. Each wall can be used once before landing.
+
 PC and laptop controls
 
   A / D or Left / Right        Move
@@ -79,16 +83,19 @@ Sword
 
 Bow
   A precision weapon for ranged pressure. Bow hits can mark enemies for a
-  follow-up. Its special fires a spread of ice arrows, with a piercing
-  center arrow.
+  follow-up. A regular arrow to the feet pins a grounded enemy for 1.1
+  seconds, giving the knight time to jump over it. The bow special fires
+  a spread of ice arrows, with a piercing center arrow.
 
 Staff
   A ranged caster with a Magmaheart special that creates a magma surge.
-  It can pressure enemies in a selected area while the knight repositions.
+  Click or tap the ground at the knight's feet to vault upward. The vault
+  uses the regular shot cooldown and allows a follow-up jump or air dash.
 
 Chakram
   A thrown blade with an outbound and a return path. The player can only
-  have one chakram in flight. Return hits can add Burst charge on catch.
+  have one chakram in flight. Press attack again during its outward flight
+  to recall it early. Return hits can add Burst charge on catch.
   Its Undertow special pulls enemies into a field the player can exploit
   with a follow-up attack.
 
@@ -315,10 +322,16 @@ Playtest priorities
 Updates are listed newest first. The short IDs identify GitHub commits.
 This history starts with the first playable build recorded in the repository.
 
+2027-01-01
+
+  Added wall kicks to both sides of boss arenas, bow pins on grounded
+  enemies, a staff vault, and early chakram recall. Updated the Tutorial
+  and attack prompts to teach the new moves.
+
 2026-12-29
 
-  Renamed Shardbound to Shards of the Veil. The new title appears on the
-  title screen, in the browser tab, and in the Campaign HUD.
+  b556df6  Renamed Shardbound to Shards of the Veil. The new title appears
+           on the title screen, in the browser tab, and in the Campaign HUD.
 
   0712020  Removed the sword, bow, and chakram puzzles from Ironfall in the
            normal Campaign, including their switch-operated bridges. The
